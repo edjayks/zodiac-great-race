@@ -23,6 +23,7 @@ var rings: Array = []
 var cam: Camera3D
 var hud
 var racer_root: Node3D
+var showroom: Showroom     # character select showroom (menu)
 var font_cjk: Font
 var font_title: Font
 var font_brush: Font   # Ma Shan Zheng brush calligraphy, for greetings and couplets
@@ -82,6 +83,11 @@ func _ready() -> void:
 	if want_perf:
 		perf = preload("res://scripts/perf_monitor.gd").new()
 		add_child(perf)
+	showroom = Showroom.new()
+	add_child(showroom)
+	showroom.build(self)
+	showroom.selected.connect(hud.show_character)
+	showroom.select(sel, true)
 	new_race(-1)
 	state = MENU
 	hud.show_menu()
@@ -232,6 +238,8 @@ func new_race(pa: int) -> void:
 
 
 func start_race() -> void:
+	showroom.visible = false
+	cam.fov = 70.0
 	new_race(sel)
 	state = COUNT
 	cd = 3.0
@@ -242,6 +250,8 @@ func start_race() -> void:
 func to_menu() -> void:
 	new_race(-1)
 	state = MENU
+	showroom.visible = true
+	showroom.select(sel, true)
 	hud.show_menu()
 
 
@@ -289,6 +299,8 @@ func _cmp(x, y) -> bool:
 
 
 func step(dt: float) -> void:
+	if state == MENU:
+		return   # the menu shows the showroom; nothing races behind it
 	for g in rings:
 		g["l"] -= dt
 		var t: float = 1.0 - g["l"] / 0.9
@@ -654,6 +666,11 @@ func _finish() -> void:
 # ---------- camera & input ----------
 
 func _update_cam(dt: float, snap := false) -> void:
+	if state == MENU and showroom:
+		var vs := get_viewport().get_visible_rect().size
+		cam.global_transform = showroom.camera_transform(vs.y > vs.x)
+		cam.fov = 50.0
+		return
 	if P == null:
 		return
 	var f := Vector3(cos(P.a), 0, sin(P.a))
@@ -676,6 +693,12 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_ENTER:
 				if state == MENU:
 					start_race()
+			KEY_LEFT, KEY_A:
+				if state == MENU:
+					showroom.step_by(-1)
+			KEY_RIGHT, KEY_D:
+				if state == MENU:
+					showroom.step_by(1)
 			KEY_P, KEY_ESCAPE:
 				if state == PAUSED:
 					resume()

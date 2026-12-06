@@ -7,6 +7,7 @@
 script = ExtResource("2_xao42")
 id = "tiger"
 display_name = "Tiger"
+personality = "Brave, bold and confident"
 chinese = "虎"
 head_color = Color(0.9411765, 0.5411765, 0.14117648, 1)
 kart_color = Color(0.14901961, 0.14901961, 0.14901961, 1)

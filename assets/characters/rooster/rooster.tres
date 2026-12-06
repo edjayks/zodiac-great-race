@@ -7,6 +7,7 @@
 script = ExtResource("2_pglbc")
 id = "rooster"
 display_name = "Rooster"
+personality = "Proud, hardworking and punctual"
 chinese = "鸡"
 head_color = Color(0.9490196, 0.8235294, 0.29411766, 1)
 kart_color = Color(0.8509804, 0.30980393, 0.11764706, 1)

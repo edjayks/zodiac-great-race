@@ -7,6 +7,7 @@
 script = ExtResource("2_jjwl4")
 id = "pig"
 display_name = "Pig"
+personality = "Generous, easygoing and warm"
 chinese = "猪"
 head_color = Color(0.9490196, 0.654902, 0.70980394, 1)
 kart_color = Color(0.2901961, 0.56078434, 0.3529412, 1)

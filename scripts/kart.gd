@@ -91,6 +91,15 @@ func setup(m, ch: CharacterData, slot: int, player: bool, theme: KartTheme) -> v
 	sync(0.0)
 
 
+## A non-racing kart for the character select showroom: just the model, painted, with its rider.
+func setup_display(m, ch: CharacterData, theme: KartTheme) -> void:
+	main = m
+	C = ch
+	_build(theme)
+	tag.visible = false
+	set_process(false)
+
+
 # ---------- simulation ----------
 
 func locate() -> void:

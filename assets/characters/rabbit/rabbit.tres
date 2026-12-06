@@ -7,6 +7,7 @@
 script = ExtResource("2_1cv3m")
 id = "rabbit"
 display_name = "Rabbit"
+personality = "Gentle, quick and lucky"
 chinese = "兔"
 head_color = Color(0.95686275, 0.92941177, 0.89411765, 1)
 kart_color = Color(0.9098039, 0.3647059, 0.6039216, 1)

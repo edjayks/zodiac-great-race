@@ -7,6 +7,7 @@
 script = ExtResource("2_ioqbc")
 id = "rat"
 display_name = "Rat"
+personality = "Quick-witted and resourceful"
 chinese = "鼠"
 head_color = Color(0.6039216, 0.6117647, 0.67058825, 1)
 kart_color = Color(0.18431373, 0.49803922, 0.76862746, 1)

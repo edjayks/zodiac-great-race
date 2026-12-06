@@ -36,16 +36,28 @@ var greet_tw: Tween
 var prewarm_nodes: Array = []
 var big_tw: Tween
 
-var menu: PanelContainer
-var grid: GridContainer
-var cards: Array = []
+var menu: Control              # character select overlay (over the 3D showroom)
+var logo_box: VBoxContainer
+var info_box: VBoxContainer
+var name_l: Label
+var zh_l: Label
+var trait_l: Label
+var years_l: Label
+var dots: HBoxContainer
+var stats_card: PanelContainer
 var stat_bars: Array = []
-var sel_name: Label
-var sel_note: Label
-var start_b: Button
-var theme_row: HBoxContainer
+var special_l: Label
+var arrow_l: Button
+var arrow_r: Button
+var theme_box: VBoxContainer
 var theme_buttons: Array = []
-var theme_note: Label
+var race_b: Button
+var help_b: Button
+var help: Control
+var drag_on := false
+var drag_moved := 0.0
+var drag_vel := 0.0
+var drag_t := 0
 var result: Control
 var res_title: Label
 var res_sub: Label
@@ -372,134 +384,196 @@ func _build_race() -> void:
 	_anchor(big_l, 0, 0, 1, 1, 0, 0, 0, 0)
 
 
+func _round_button(text: String, fs: int, d: float) -> Button:
+	var b := _button(text, true, fs)
+	b.custom_minimum_size = Vector2(d, d)
+	for st in ["normal", "hover", "pressed"]:
+		var sb: StyleBoxFlat = b.get_theme_stylebox(st).duplicate()
+		sb.set_corner_radius_all(int(d / 2))
+		b.add_theme_stylebox_override(st, sb)
+	b.focus_mode = Control.FOCUS_NONE
+	return b
+
+
+## Character select: a game-style overlay on top of the 3D showroom (scripts/showroom.gd).
+## Drag or swipe sideways, use the arrows or the arrow keys to browse; RACE! starts.
 func _build_menu() -> void:
-	menu = PanelContainer.new()
-	menu.add_theme_stylebox_override("panel", _sb(Color(0.36, 0.03, 0.06, 0.93), Color(0, 0, 0, 0), 0, 0))
+	menu = Control.new()
+	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(menu)
-	_anchor(menu, 0, 0, 0, 1, 0, 0, 620, 0)
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	menu.add_child(sc)
-	var mg := MarginContainer.new()
-	mg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for k in ["margin_left", "margin_right"]:
-		mg.add_theme_constant_override(k, 26)
-	mg.add_theme_constant_override("margin_top", 22)
-	mg.add_theme_constant_override("margin_bottom", 30)
-	sc.add_child(mg)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 12)
-	mg.add_child(vb)
-	var t := _label("Zodiac Great Race", 56, true, GOLD, 10)
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	vb.add_child(t)
-	var sub := _label("Goat Edition · 羊年大吉 2027. Pick an animal, cross the river and beat seven rivals over 3 laps.", 22)
-	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	vb.add_child(sub)
-	var note := _label("3D prototype: one track, placeholder models.", 16, false, Color(1, 0.97, 0.9, 0.7))
-	vb.add_child(note)
-	grid = GridContainer.new()
-	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	vb.add_child(grid)
-	var group := ButtonGroup.new()
+	_anchor(menu, 0, 0, 1, 1, 0, 0, 0, 0)
+	# logo
+	logo_box = VBoxContainer.new()
+	logo_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	logo_box.add_theme_constant_override("separation", 0)
+	menu.add_child(logo_box)
+	logo_box.add_child(_label("Zodiac Great Race", 34, true, GOLD, 9))
+	logo_box.add_child(_label("Goat Edition · 羊年大吉 2027", 17, false, INK, 6))
+	# how to play
+	help_b = _button("How to play", false, 18)
+	help_b.custom_minimum_size = Vector2(150, 46)
+	help_b.focus_mode = Control.FOCUS_NONE
+	help_b.add_theme_stylebox_override("normal", _sb(Color(0.36, 0.03, 0.06, 0.75), GOLD, 2, 16))
+	help_b.pressed.connect(func(): help.visible = true)
+	menu.add_child(help_b)
+	# name, personality, zodiac years, dots
+	info_box = VBoxContainer.new()
+	info_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info_box.add_theme_constant_override("separation", 2)
+	menu.add_child(info_box)
+	var name_row := HBoxContainer.new()
+	name_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	name_row.add_theme_constant_override("separation", 14)
+	name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info_box.add_child(name_row)
+	name_l = _label("Goat", 64, true, GOLD, 14)
+	name_row.add_child(name_l)
+	zh_l = Label.new()
+	var zs := LabelSettings.new()
+	zs.font = main.font_brush
+	zs.font_size = 66
+	zs.font_color = Color.WHITE
+	zs.outline_size = 14
+	zs.outline_color = DEEP
+	zh_l.label_settings = zs
+	name_row.add_child(zh_l)
+	trait_l = _label("", 22, false, INK, 8)
+	trait_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	info_box.add_child(trait_l)
+	years_l = _label("", 16, false, Color(1, 0.97, 0.9, 0.85), 6)
+	years_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	info_box.add_child(years_l)
+	dots = HBoxContainer.new()
+	dots.alignment = BoxContainer.ALIGNMENT_CENTER
+	dots.add_theme_constant_override("separation", 6)
+	dots.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info_box.add_child(dots)
 	for i in main.characters.size():
-		var a: CharacterData = main.characters[i]
-		var b := Button.new()
-		b.toggle_mode = true
-		b.button_group = group
-		b.text = "%s\n%s" % [a.display_name, a.chinese]
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size = Vector2(0, 74)
-		b.add_theme_font_override("font", main.font_title)
-		b.add_theme_font_size_override("font_size", 21)
-		var kc: Color = a.kart_color
-		b.add_theme_stylebox_override("normal", _sb(kc.darkened(0.55), kc.darkened(0.2), 2, 14))
-		b.add_theme_stylebox_override("hover", _sb(kc.darkened(0.4), kc, 2, 14))
-		b.add_theme_stylebox_override("pressed", _sb(kc.darkened(0.25), GOLD, 4, 14))
-		b.add_theme_stylebox_override("hover_pressed", _sb(kc.darkened(0.25), GOLD, 4, 14))
-		b.add_theme_stylebox_override("focus", _sb(Color(0, 0, 0, 0), Color.WHITE, 2, 14))
-		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-			b.add_theme_color_override(k, INK)
-		b.pressed.connect(_pick.bind(i))
-		grid.add_child(b)
-		cards.append(b)
-	var info := PanelContainer.new()
-	info.add_theme_stylebox_override("panel", _sb(Color(0, 0, 0, 0.25), Color(0.96, 0.76, 0.27, 0.35), 2, 14))
-	vb.add_child(info)
-	var iv := VBoxContainer.new()
-	iv.add_theme_constant_override("separation", 6)
-	info.add_child(iv)
-	sel_name = _label("Goat 羊", 32, true, GOLD, 0)
-	iv.add_child(sel_name)
+		var d := Panel.new()
+		d.custom_minimum_size = Vector2(10, 10)
+		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		d.add_theme_stylebox_override("panel", _sb(Color(1, 1, 1, 0.35), Color(0, 0, 0, 0), 0, 5))
+		dots.add_child(d)
+	# stats card
+	stats_card = PanelContainer.new()
+	stats_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stats_card.add_theme_stylebox_override("panel", _sb(Color(0.36, 0.03, 0.06, 0.78), Color(0.96, 0.76, 0.27, 0.55), 2, 16))
+	menu.add_child(stats_card)
+	var sv := VBoxContainer.new()
+	sv.add_theme_constant_override("separation", 5)
+	sv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stats_card.add_child(sv)
 	for lbl in ["Speed", "Accel", "Handling", "Weight"]:
 		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var l := _label(lbl, 18)
-		l.custom_minimum_size = Vector2(110, 0)
+		l.custom_minimum_size = Vector2(96, 0)
 		row.add_child(l)
 		var pb := ProgressBar.new()
 		pb.max_value = 5
 		pb.show_percentage = false
-		pb.custom_minimum_size = Vector2(0, 12)
+		pb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pb.custom_minimum_size = Vector2(0, 14)
 		pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		pb.add_theme_stylebox_override("background", _sb(Color(0, 0, 0, 0.4), Color(0, 0, 0, 0), 0, 6))
-		pb.add_theme_stylebox_override("fill", _sb(GOLD, Color(0, 0, 0, 0), 0, 6))
+		pb.add_theme_stylebox_override("background", _sb(Color(0, 0, 0, 0.45), Color(0, 0, 0, 0), 0, 7))
+		pb.add_theme_stylebox_override("fill", _sb(GOLD, Color(0, 0, 0, 0), 0, 7))
 		row.add_child(pb)
-		iv.add_child(row)
+		sv.add_child(row)
 		stat_bars.append(pb)
-	sel_note = _label("", 17, false, GOLD)
-	sel_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	iv.add_child(sel_note)
-	# Kart theme picker (cosmetic only)
-	var kl := _label("Kart", 32, true, GOLD)
-	vb.add_child(kl)
-	theme_row = HBoxContainer.new()
-	theme_row.add_theme_constant_override("separation", 8)
-	vb.add_child(theme_row)
+	special_l = _label("", 16, false, GOLD)
+	special_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sv.add_child(special_l)
+	# arrows
+	arrow_l = _round_button("◀", 30, 70)
+	arrow_l.add_theme_font_override("font", main.font_cjk)
+	arrow_l.pressed.connect(func(): main.showroom.step_by(-1))
+	menu.add_child(arrow_l)
+	arrow_r = _round_button("▶", 30, 70)
+	arrow_r.add_theme_font_override("font", main.font_cjk)
+	arrow_r.pressed.connect(func(): main.showroom.step_by(1))
+	menu.add_child(arrow_r)
+	# kart theme pills + race button
+	theme_box = VBoxContainer.new()
+	theme_box.add_theme_constant_override("separation", 8)
+	menu.add_child(theme_box)
+	var tl := _label("Kart · looks only", 16, false, INK, 6)
+	theme_box.add_child(tl)
+	var trow := HBoxContainer.new()
+	trow.add_theme_constant_override("separation", 6)
+	theme_box.add_child(trow)
 	var tgroup := ButtonGroup.new()
 	for i in main.kart_themes.size():
 		var kt: KartTheme = main.kart_themes[i]
 		var b := Button.new()
 		b.toggle_mode = true
 		b.button_group = tgroup
-		b.text = "%s\n%s" % [kt.display_name, kt.chinese]
+		b.focus_mode = Control.FOCUS_NONE
+		b.text = "%s\n%s" % [kt.display_name.replace(" Chariot", ""), kt.chinese]
+		b.tooltip_text = kt.description
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size = Vector2(0, 70)
+		b.custom_minimum_size = Vector2(0, 58)
 		b.add_theme_font_override("font", main.font_title)
-		b.add_theme_font_size_override("font_size", 18)
-		b.add_theme_stylebox_override("normal", _sb(Color(0, 0, 0, 0.3), Color(0.96, 0.76, 0.27, 0.35), 2, 14))
-		b.add_theme_stylebox_override("hover", _sb(Color(0, 0, 0, 0.4), GOLD, 2, 14))
-		b.add_theme_stylebox_override("pressed", _sb(RED, GOLD, 4, 14))
-		b.add_theme_stylebox_override("hover_pressed", _sb(RED, GOLD, 4, 14))
-		b.add_theme_stylebox_override("focus", _sb(Color(0, 0, 0, 0), Color.WHITE, 2, 14))
-		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		b.add_theme_font_size_override("font_size", 17)
+		b.add_theme_stylebox_override("normal", _sb(Color(0.2, 0.02, 0.04, 0.75), Color(0.96, 0.76, 0.27, 0.4), 2, 14))
+		b.add_theme_stylebox_override("hover", _sb(Color(0.3, 0.03, 0.06, 0.85), GOLD, 2, 14))
+		b.add_theme_stylebox_override("pressed", _sb(RED, GOLD, 3, 14))
+		b.add_theme_stylebox_override("hover_pressed", _sb(RED, GOLD, 3, 14))
+		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 			b.add_theme_color_override(k, INK)
 		b.pressed.connect(_pick_theme.bind(i))
-		theme_row.add_child(b)
+		trow.add_child(b)
 		theme_buttons.append(b)
-	theme_note = _label("", 17, false, INK)
-	theme_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	vb.add_child(theme_note)
 	theme_buttons[main.sel_theme].button_pressed = true
-	_pick_theme(main.sel_theme, false)
-	start_b = _button("Race as Goat")
-	start_b.pressed.connect(func(): main.start_race())
-	vb.add_child(start_b)
-	vb.add_child(_label("How to play", 32, true, GOLD))
+	race_b = _button("RACE!", true, 40)
+	race_b.custom_minimum_size = Vector2(0, 76)
+	race_b.focus_mode = Control.FOCUS_NONE
+	race_b.pressed.connect(func(): main.start_race())
+	theme_box.add_child(race_b)
+	_build_help()
+
+
+## The old menu text (controls, 福 boxes, Goat Raft, items), now behind the "How to play" button.
+func _build_help() -> void:
+	help = ColorRect.new()
+	(help as ColorRect).color = Color(0, 0, 0, 0.55)
+	help.visible = false
+	add_child(help)
+	_anchor(help, 0, 0, 1, 1, 0, 0, 0, 0)
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", _sb(Color(0.36, 0.03, 0.06, 0.97), GOLD, 3, 20))
+	help.add_child(pc)
+	_anchor(pc, 0.5, 0.5, 0.5, 0.5, -300, -300, 300, 300)
+	help.set_meta("panel", pc)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 10)
+	pc.add_child(outer)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(sc)
+	var mg := MarginContainer.new()
+	mg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for k in ["margin_left", "margin_right", "margin_top"]:
+		mg.add_theme_constant_override(k, 18)
+	sc.add_child(mg)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 12)
+	mg.add_child(vb)
+	vb.add_child(_label("How to play", 34, true, GOLD))
 	var how := ""
 	if touch:
-		how += "• Your kart speeds up on its own. Slide your left thumb along the steering bar; how far you slide sets how hard you turn. Tap the item box on the right to use an item.\n"
+		how += "• Your kart speeds up on its own. Put your thumb on the steering bar and slide left or right from where it landed; small slides turn gently. Tap the item box on the right to use an item.\n"
 	else:
 		how += "• Your kart speeds up on its own. ← → or A/D to steer, ↓ to brake, Space to use an item, P to pause.\n"
-	how += "• Drive through the gold 福 boxes (hung upside down, so luck \"arrives\") to pick up an item. Gold arrows give a speed boost.\n"
+	how += "• Drive through the gold 福 boxes (hung upside down, so luck \"arrives\") to pick up an item and a New Year greeting. Gold arrows give a speed boost.\n"
 	how += "• Goat Raft: tuck in right behind another racer to fill the raft meter for a free boost. The Goat fills it twice as fast.\n"
-	how += "• Grass slows you down and the river slows you even more. Stay on the road and the bridges."
+	how += "• Grass slows you down and the river slows you even more. Stay on the road and the bridges.\n"
+	how += "• On this screen: swipe or use ◀ ▶ (or the arrow keys) to pick your animal, choose a kart, then RACE!"
 	var hl := _label(how, 18)
 	hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(hl)
-	vb.add_child(_label("Items", 32, true, GOLD))
+	vb.add_child(_label("Items", 30, true, GOLD))
 	for it in Data.ITEMS:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
@@ -507,17 +581,19 @@ func _build_menu() -> void:
 		ic.font = main.font_cjk
 		ic.framed = false
 		ic.it = it
-		ic.custom_minimum_size = Vector2(52, 52)
+		ic.custom_minimum_size = Vector2(50, 50)
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(ic)
-		var l := _label("%s. %s" % Data.INFO[it], 18)
+		var l := _label("%s. %s" % Data.INFO[it], 17)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		row.add_child(l)
 		vb.add_child(row)
-	_pick(main.featured)
-	cards[main.featured].button_pressed = true
+	var close := _button("Close", true, 24)
+	close.custom_minimum_size = Vector2(0, 54)
+	close.pressed.connect(func(): help.visible = false)
+	outer.add_child(close)
 
 
 func _build_result() -> void:
@@ -575,32 +651,37 @@ func _build_pause() -> void:
 	vb.add_child(q)
 
 
-func _pick_theme(i: int, save := true) -> void:
-	var t: KartTheme = main.kart_themes[i]
-	theme_note.text = t.description + " Looks only: every kart drives the same."
-	if save:
-		main.set_theme(i)
-		main.new_race(-1)          # refresh the demo race behind the menu
-		main.state = main.MENU
+func _pick_theme(i: int) -> void:
+	main.set_theme(i)
+	main.showroom.rebuild_karts()
 
 
-func _pick(i: int) -> void:
+## Shows the animal the showroom has scrolled to (connected to Showroom.selected).
+func show_character(i: int) -> void:
 	main.sel = i
 	var a: CharacterData = main.characters[i]
-	sel_name.text = "%s %s" % [a.display_name, a.chinese]
+	name_l.text = a.display_name
+	zh_l.text = a.chinese
+	trait_l.text = a.personality
+	var y0 := 2008 + i                     # 2008 was a Year of the Rat
+	years_l.text = "Year of the %s: %d · %d · %d" % [a.display_name, y0 - 12, y0, y0 + 12]
 	var st := a.stats()
 	for k in 4:
 		stat_bars[k].value = st[k]
-	sel_note.text = ("Special: " + a.special) if a.special != "" else ""
-	sel_note.visible = sel_note.text != ""
-	start_b.text = "Race as " + a.display_name
+	special_l.text = ("Special: " + a.special) if a.special != "" else ""
+	special_l.visible = special_l.text != ""
+	for k in dots.get_child_count():
+		var on := k == i
+		dots.get_child(k).add_theme_stylebox_override("panel", _sb(GOLD if on else Color(1, 1, 1, 0.35), Color(0, 0, 0, 0), 0, 5))
+		dots.get_child(k).custom_minimum_size = Vector2(22 if on else 10, 10)
+	race_b.text = "RACE!"
+	arrow_l.disabled = i == 0
+	arrow_r.disabled = i == main.characters.size() - 1
 
 
 func _resize() -> void:
 	var vs := get_viewport().get_visible_rect().size
-	var narrow := vs.x < 760
-	menu.offset_right = vs.x if narrow else 620.0
-	grid.columns = 3 if vs.x < 520 else 4
+	_layout_menu(vs)
 	pad.visible = touch
 	keys_l.visible = not touch
 	# Portrait: steering bar centred, a little below the middle of the screen, where a thumb rests.
@@ -621,8 +702,31 @@ func _resize() -> void:
 
 # ---------- state views ----------
 
+func _layout_menu(vs: Vector2) -> void:
+	var portrait := vs.y > vs.x
+	_anchor(logo_box, 0, 0, 0, 0, 18, 12, 380, 80)
+	_anchor(help_b, 1, 0, 1, 0, -166, 14, -16, 60)
+	var hp: Control = help.get_meta("panel")
+	var hw := minf(300.0, vs.x / 2 - 16)
+	var hh := minf(300.0, vs.y / 2 - 16)
+	_anchor(hp, 0.5, 0.5, 0.5, 0.5, -hw, -hh, hw, hh)
+	if portrait:
+		_anchor(arrow_l, 0, 0.33, 0, 0.33, 10, -35, 80, 35)
+		_anchor(arrow_r, 1, 0.33, 1, 0.33, -80, -35, -10, 35)
+		_anchor(info_box, 0, 0.53, 1, 0.53, 16, 0, -16, 150)
+		_anchor(stats_card, 0.5, 0.53, 0.5, 0.53, -170, 178, 170, 358)
+		_anchor(theme_box, 0, 1, 1, 1, 16, -210, -16, -20)
+	else:
+		_anchor(arrow_l, 0, 0.47, 0, 0.47, 14, -35, 84, 35)
+		_anchor(arrow_r, 1, 0.47, 1, 0.47, -84, -35, -14, 35)
+		_anchor(info_box, 0.5, 0, 0.5, 0, -260, 10, 260, 160)
+		_anchor(stats_card, 0, 1, 0, 1, 20, -232, 330, -20)
+		_anchor(theme_box, 1, 1, 1, 1, -410, -200, -20, -20)
+
+
 func show_menu() -> void:
 	menu.visible = true
+	help.visible = false
 	race_ui.visible = false
 	result.visible = false
 	pausep.visible = false
@@ -711,7 +815,8 @@ func prewarm_text(greetings: Array) -> void:
 	var jobs := [[greet_zh.label_settings, zh], [greet_py.label_settings, py], [greet_en.label_settings, en],
 		[big_l.label_settings, latin], [place_l.label_settings, latin], [toast_l.label_settings, en + latin],
 		[res_title.label_settings, latin + "place, on the podium! You finished won"],
-		[_ls(20), names + latin + " (you) best new"], [_ls(22, true, GOLD), "12345678"]]
+		[_ls(20), names + latin + " (you) best new"], [_ls(22, true, GOLD), "12345678"],
+		[name_l.label_settings, names], [zh_l.label_settings, names]]
 	for j in jobs:
 		var l := Label.new()
 		l.label_settings = j[0]
@@ -783,6 +888,44 @@ func update_hud() -> void:
 		slot.queue_redraw()
 	raft_bar.value = P.raft * 100.0
 	raft_l.text = "Goat Raft ×2" if P.C.has_special() else "Raft"
+
+
+# ---------- character select input ----------
+
+## Drag or swipe anywhere outside the buttons to browse animals; a horizontal trackpad swipe or
+## the mouse wheel also steps through them.
+func _unhandled_input(e: InputEvent) -> void:
+	if not menu.visible or help.visible:
+		return
+	var w := get_viewport().get_visible_rect().size.x
+	var slot_px := maxf(w * 0.42, 160.0)
+	if e is InputEventMouseButton:
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			if e.pressed:
+				drag_on = true
+				drag_vel = 0.0
+				drag_t = Time.get_ticks_msec()
+			elif drag_on:
+				drag_on = false
+				main.showroom.release(drag_vel)
+		elif e.pressed and Time.get_ticks_msec() - drag_t > 220:
+			if e.button_index in [MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_RIGHT]:
+				main.showroom.step_by(1)
+				drag_t = Time.get_ticks_msec()
+			elif e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_LEFT]:
+				main.showroom.step_by(-1)
+				drag_t = Time.get_ticks_msec()
+	elif e is InputEventMouseMotion and drag_on:
+		var slots: float = -e.relative.x / slot_px
+		main.showroom.drag(slots)
+		var now := Time.get_ticks_msec()
+		var secs := maxf(now - drag_t, 1) / 1000.0
+		drag_vel = lerpf(drag_vel, slots / secs, 0.5)
+		drag_t = now
+	elif e is InputEventPanGesture:
+		if absf(e.delta.x) > 0.6 and Time.get_ticks_msec() - drag_t > 300:
+			main.showroom.step_by(1 if e.delta.x > 0 else -1)
+			drag_t = Time.get_ticks_msec()
 
 
 # ---------- touch input ----------

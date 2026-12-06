@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Playable prototype (v0.6, single player, 1 track) |
+| Status | Playable prototype (v0.7, single player, 1 track) |
 | Engine | Godot 4.7.2, Compatibility renderer, Web (HTML5) export |
 | Target release | Soft launch 18–22 Jan 2027 · Lunar New Year 6 Feb 2027 · Chap Goh Mei finale 20 Feb 2027 |
 | Last updated | 6 Dec 2026 |
@@ -96,7 +96,7 @@ Every kart is based on an ancient Chinese chariot without the horse: a lacquered
 
 - Themes are **cosmetic only**: every kart drives the same, and the menu says so.
 - The lacquered parts (materials named `Paint` and `PaintDark`) take the character's kart colour, so each animal stays recognisable in any theme.
-- The player picks a theme in the menu's **Kart** row. The choice is saved in `user://settings.cfg` (`[player] kart_theme`). The featured racer the menu's demo camera follows also uses it, as a live preview.
+- The player picks a theme on the character select screen. The choice is saved in `user://settings.cfg` (`[player] kart_theme`), and every animal in the showroom switches to it, as a live preview.
 - AI racers get a random theme each race.
 
 ### 3.4 Goat Raft (drafting)
@@ -180,6 +180,8 @@ All 12 zodiac animals, in legend order. Each one is a `CharacterData` resource p
 | 11 | dog | Dog | 狗 | 4 | 3 | 3 | 3 | #3d5a99 | Tan, floppy ears |
 | 12 | pig | Pig | 猪 | 3 | 3 | 3 | 5 | #4a8f5a | Pink, snout, small ears |
 
+Zodiac personalities shown on the character select screen: Rat "Quick-witted and resourceful", Ox "Strong, steady and dependable", Tiger "Brave, bold and confident", Rabbit "Gentle, quick and lucky", Dragon "Powerful, proud and lucky", Snake "Wise, calm and graceful", Horse "Energetic and free-spirited", Goat "Kind, calm and creative", Monkey "Clever, curious and playful", Rooster "Proud, hardworking and punctual", Dog "Loyal, honest and friendly", Pig "Generous, easygoing and warm". All positive, in keeping with section 9.
+
 Stat totals range from 12 to 14. The Goat's balanced stats plus its Raft special make it the recommended pick for new players.
 
 ---
@@ -203,7 +205,7 @@ Defined in `assets/tracks/river_crossing.tres` (`TrackData`).
 | Screen | Contents |
 |---|---|
 | **Loading (web)** | Custom HTML page (`web/shell.html`) in place of Godot's splash. Deep red background, two swaying lanterns, the "Zodiac Great Race" title (Lilita One from Google Fonts, falling back to a system font offline), "Goat Edition · 羊年大吉 2027", a gold progress bar with a percentage, then "Starting engines…". It fades out once the game starts. The Godot boot splash image is turned off (`application/boot_splash/show_image=false`), so the in-game boot shows only the deep red background. |
-| **Menu** | Left panel (full width when the screen is narrower than 760 px) over a live AI demo race following the Goat. Shows the title, subtitle, a 4-column grid of 12 character buttons (3 columns under 520 px), the selected character's stat bars and special, the **Race as …** button, how to play, and the item list with icons. |
+| **Character select (menu)** | A full-screen 3D **showroom** (`scripts/showroom.gd`), built far from the track at x = −700. All 12 animals sit on their chariots (in the player's chosen kart theme and their own colour) on podiums 7.5 m apart (`assets/props/showroom_podium.tscn`: red base, gold rim, gold moon gate, a backdrop disc in a dark shade of the animal's colour, two lanterns). The camera glides along the row. The selected animal turns slowly on its turntable and bobs gently; the others face the camera at an angle. **Browse** by dragging or swiping anywhere outside the buttons (snaps to the nearest animal, with a flick carrying further), the ◀ ▶ buttons, a horizontal trackpad swipe or mouse wheel, or the ← → / A D keys. The overlay shows: the logo (top left); a **How to play** button (top right) opening a panel with the controls, 福 boxes, Goat Raft, surfaces and the item list; the animal's name and Chinese character (brush font), its zodiac **personality** (`CharacterData.personality`), its zodiac years (e.g. "Year of the Goat: 2003 · 2015 · 2027"), and page dots; a **stats card** (Speed, Accel, Handling, Weight bars and any special); the **Kart** theme picker ("looks only"); and a big **RACE!** button (Enter also starts). Landscape: name block top centre, stats bottom left, kart picker and RACE! bottom right. Portrait: the animal in the top half, then name, stats, kart picker and RACE! stacked below. Nothing races behind the menu (the race simulation pauses in MENU). |
 | **Race HUD** | Top left: place ("1st") with "/8" and "Lap n/3 · m:ss.ss". Top right: minimap (river, track, racer dots, player in gold) and pause button. Bottom left: steering bar (touch only). Bottom right: Raft meter and item slot. Bottom centre: keyboard hints (non-touch only). Toasts appear top centre; countdown and finish text appear large in the centre, and New Year greetings pop up in the upper middle. On a touch device held in portrait, a "Turn your phone sideways" hint shows. |
 | **Results** | Shown 1.4 s after the player finishes and refreshed every 0.4 s. Title: "Huat ah! You won!", "2nd place, on the podium!" or "You finished 5th". Then the time, best time and new-best flag, then the table of all racers (unfinished show "racing…"). Buttons: **Race again** and **Change racer**. |
 | **Pause** | Resume, Quit to menu. |
@@ -225,6 +227,8 @@ Best time per character is saved in `user://best.cfg` (IndexedDB on the web).
 | `scripts/track.gd` (`Track`) | Builds a course from a `TrackData`: samples the spline, builds road, curb, river, start-line and pad meshes, places props (MultiMesh `scatter()` for repeated props, instancing for unique ones). Provides `locate()`, `ry()` and `min_dist()`. |
 | `scripts/hud.gd` | All 2D UI built in code: HUD, touch input, menu, results, pause. Includes the custom-drawn `Minimap`, `SteerPad` and `ItemSlot` controls. |
 | `scripts/data.gd` (`Data`) | Content registry: character list (menu order), featured character, track path, scene paths, text file paths, item names and descriptions. Also has `load_json_list()`. |
+| `scripts/showroom.gd` (`Showroom`) | Character select showroom: podiums, display karts (`Kart.setup_display()`), scrolling and snapping (`drag()`, `release()`, `step_by()`, `select()`), the menu camera (`camera_transform()`), and the `selected(index)` signal the HUD listens to. |
+| `scripts/kart_theme.gd` (`KartTheme`) | Resource type for a kart theme. |
 | `scripts/couplet_gate.gd` | Script on `couplet_gate.tscn`. `set_couplet()` writes a couplet onto the archway, laying the side lines out vertically and shrinking the text to fit long lines. |
 | `scripts/character_data.gd` (`CharacterData`) | Resource type for a character. |
 | `scripts/track_data.gd` (`TrackData`) | Resource type for a track layout. |
@@ -248,7 +252,8 @@ General rules:
 | `assets/karts/<id>/kart_<id>.tscn` | One scene per kart theme. Root `Kart` holds: `Model` (the instanced `assets/karts/models/kart_<id>.glb`; tilts with steering) with children added in the scene: `RiderMount` (the rider is added here), `FlameL`, `FlameR` (shown while boosting). At the root: `ShieldMount`, `LanternMount`, `Tag` (Label3D name tag), `FxBoost`, `FxSplash`, `FxDust` (CPUParticles3D). Inside the model: `Body` (one mesh, the only kart part that casts a shadow) and `WheelFL`, `WheelFR`, `WheelRL`, `WheelRR` (any mesh named `Wheel*` spins around its local X axis at a rate set by its radius). Surfaces whose material is named `Paint` / `PaintDark` are recoloured with the character's kart colour / a darker shade. |
 | `assets/karts/<id>/<id>.tres` | `KartTheme`: id, display_name, chinese, description, scene. Listed in `Data.KART_THEMES` (menu order). |
 | `assets/characters/<id>/<id>_rider.tscn` | Root Node3D in kart space (same origin as the kart). The head sits at about (0, 1.85, 0.2), seated over the kart. |
-| `assets/characters/<id>/<id>.tres` | `CharacterData`: id, display_name, chinese, head_color, kart_color, speed, accel, handling, weight (1–5), raft_multiplier, special, rider_scene. |
+| `assets/characters/<id>/<id>.tres` | `CharacterData`: id, display_name, chinese, personality, head_color, kart_color, speed, accel, handling, weight (1–5), raft_multiplier, special, rider_scene. |
+| `assets/props/showroom_podium.tscn` | Character select podium. Keep the `Backdrop` MeshInstance3D (recoloured per animal). The kart sits at y = 0.36. |
 | `assets/items/*.tscn` | Root Node3D. `nian_ring.tscn` must have a `Ring` MeshInstance3D (its material is duplicated and faded at runtime). |
 | `assets/fx/burst.tscn` | A one-shot CPUParticles3D root whose mesh material uses vertex colour, so the code can tint it with `color`. |
 | `assets/props/*.tscn` | Props drawn with `scatter()` (trees, bushes, lantern post, bridge post and rail, hill) must contain **only MeshInstance3D nodes** (any nesting, including inside an instanced `.glb`). No scripts, lights or particles, because `scatter()` turns each mesh into a MultiMesh. Materials can be per-surface (from a `.glb`) or `material_override`. `start_gate.tscn`, `pagoda.tscn` and `couplet_gate.tscn` are instanced, so they may contain anything. The start gate spans X with the road running along Z. |
@@ -352,7 +357,7 @@ To change a model: open the `.blend` in Blender, edit, save, run `art/tools/expo
 - Graphics quality setting (High/Low): Low would use fewer trees and bushes, shorter shadows and no MSAA.
 
 **P1: launch (6 Feb 2027)**
-- Second and third tracks: Petaling Street night market and Penang waterfront on Chap Goh Mei. Add a track select.
+- More tracks with a track select. An **oval track is a must** (player request, v0.7). Other ideas: Petaling Street night market, Penang waterfront on Chap Goh Mei.
 - Grand Prix cup of 3 races with points, and an end-of-cup podium.
 - Difficulty levels (Easy, Normal, Hard), set through `rb` and AI skill.
 - Start boost: press at "Huat!" for a launch boost.

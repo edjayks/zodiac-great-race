@@ -7,6 +7,7 @@
 script = ExtResource("2_s8ai4")
 id = "goat"
 display_name = "Goat"
+personality = "Kind, calm and creative"
 chinese = "羊"
 head_color = Color(0.96862745, 0.94509804, 0.88235295, 1)
 kart_color = Color(0.76862746, 0.08627451, 0.10980392, 1)

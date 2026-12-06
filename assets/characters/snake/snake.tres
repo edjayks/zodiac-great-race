@@ -7,6 +7,7 @@
 script = ExtResource("2_2ajij")
 id = "snake"
 display_name = "Snake"
+personality = "Wise, calm and graceful"
 chinese = "蛇"
 head_color = Color(0.3529412, 0.65882355, 0.26666668, 1)
 kart_color = Color(0.48235294, 0.24705882, 0.627451, 1)

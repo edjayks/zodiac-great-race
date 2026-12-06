@@ -7,6 +7,7 @@
 script = ExtResource("2_uetsj")
 id = "ox"
 display_name = "Ox"
+personality = "Strong, steady and dependable"
 chinese = "牛"
 head_color = Color(0.47843137, 0.29411766, 0.16470589, 1)
 kart_color = Color(0.18431373, 0.41960785, 0.22745098, 1)

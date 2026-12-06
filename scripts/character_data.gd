@@ -6,6 +6,8 @@ extends Resource
 @export var id := ""
 @export var display_name := ""
 @export var chinese := ""
+## Zodiac personality shown on the character select screen, e.g. "Kind, calm and creative".
+@export var personality := ""
 ## Fur/feather colour of the head. Used by the UI and kept in sync with the rider scene.
 @export var head_color := Color.WHITE
 ## Paint colour applied to the kart's "Paint" materials at runtime (any kart theme).
