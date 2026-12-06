@@ -291,12 +291,15 @@ General rules:
 
 ### 8.5 Art pipeline (Blender)
 
-Models that need real shapes are made in **Blender 5.3** and exported to glTF binary (`.glb`) for Godot. Done so far: trees and bushes (v0.4) and the chariot kart in three themes (v0.6). Next: the 12 riders, one at a time, starting with the Goat.
+Models that need real shapes are made in **Blender 5.3** and exported to glTF binary (`.glb`) for Godot. Done so far: trees and bushes (v0.4), the chariot kart in three themes (v0.6) and the Goat rider (v0.9). Next: the other 11 riders, one at a time.
+
+**Rider outfits.** 2027 is the Year of the Goat, so every rider wears a Lunar New Year outfit, and the Goat's is the grandest: an imperial red silk robe with a gold wave-pattern hem, a jade-and-gold belt, a gold cash-coin medallion, a three-layer cloud collar (云肩) with pearl drops, wide sleeves with gold cuffs, a flowing red cape, gold-ringed ram horns with red tassels, and a gold crown (金冠) with jewelled petals, a red pearl and pearl strings (步摇). The other animals get simpler festive outfits (for example a red jacket with gold trim, a hat or headband, a tassel or lantern charm), so the Goat stands out.
 
 | Path | What it is |
 |---|---|
 | `art/` | Blender sources. `art/.gdignore` keeps Godot from trying to import `.blend` files. |
 | `art/props/<kind>.blend` | One file per kind of plant. Its variants sit side by side as separate top-level objects, for example `TreeBlossomA` and `TreeBlossomB`. |
+| `art/characters/<id>_rider.blend` | One file per rider, made by `art/tools/generate_riders.py -- <id>`: an empty `<Id>Rider` with two meshes, `Torso` (body and outfit) and `Skull` (head, face, horns, headwear). Both cast shadows. Exports to `assets/characters/models/<id>_rider.glb`; the rider scene `assets/characters/<id>/<id>_rider.tscn` instances it (the Goat at 1.15× scale). |
 | `art/karts/kart_<theme>.blend` | One file per kart theme: an empty `Kart<Theme>` with children `Body` and `WheelFL/FR/RL/RR`. Blender +Y is the kart's forward. |
 | `assets/<folder>/models/<name>.glb` | Exports used by the game, one per top-level object, named in snake_case (`TreeBlossomA` becomes `tree_blossom_a.glb`, `KartDragon` becomes `kart_dragon.glb`). A `.blend` in `art/<folder>/` exports to `assets/<folder>/models/`. Don't edit these; re-export instead. |
 | `art/tools/export_glb.py` | Exports every top-level object (with its children) of the open `.blend`, moving each to the origin for export. |
@@ -352,7 +355,7 @@ To change a model: open the `.blend` in Blender, edit, save, run `art/tools/expo
 5. During the countdown the HUD shows "1st" until positions are first computed.
 6. Firecrackers follow the track centre line at a fixed lateral offset rather than flying freely.
 7. AI racers don't aim for item boxes or boost pads, and don't brake.
-8. Trees, bushes and karts are Blender models. Riders, items and the other props are still simple placeholder shapes from Godot primitive meshes.
+8. Trees, bushes, karts and the Goat rider are Blender models. The other riders, items and the other props are still simple placeholder shapes from Godot primitive meshes.
 9. Portrait play is supported but cramped. Landscape is recommended.
 10. First load downloads about 10 MB compressed (the Godot engine), behind the branded loading screen.
 11. The loading screen's title font comes from Google Fonts. Where that's blocked, it falls back to a system font.
@@ -367,7 +370,7 @@ To change a model: open the `.blend` in Blender, edit, save, run `art/tools/expo
 - Audio: festive drum-and-gong music loop, engine hum, item sounds (firecracker pop, lion-dance cymbal, orange slip, Nian roar), countdown, "Huat!".
 - Art pass: proper low-poly models for the 12 riders, the kart, items and props, keeping the node conventions in 8.3.
 - Favicon, plus Open Graph image and tags for share previews on WhatsApp and Facebook (the loading screen is done).
-- Modelling pass in Blender, one asset at a time: ~~roadside trees and bushes~~ (done, v0.4), ~~the kart~~ (chariot with three themes, done, v0.6), then each zodiac rider (more detail), starting with the Goat.
+- Modelling pass in Blender, one asset at a time: ~~roadside trees and bushes~~ (done, v0.4), ~~the kart~~ (chariot with three themes, done, v0.6), ~~the Goat rider~~ (done, v0.9), then each other zodiac rider in a festive outfit.
 - More kart themes (ideas: Lantern Float carriage, Golden Ingot, Phoenix), possibly unlocked by finishing places.
 - Fullscreen button, and an orientation prompt on phones.
 - Graphics quality setting (High/Low): Low would use fewer trees and bushes, shorter shadows and no MSAA.
