@@ -8,7 +8,7 @@ extends Resource
 @export var chinese := ""
 ## Fur/feather colour of the head. Used by the UI and kept in sync with the rider scene.
 @export var head_color := Color.WHITE
-## Paint colour applied to the shared kart (assets/karts/kart.tscn) at runtime.
+## Paint colour applied to the kart's "Paint" materials at runtime (any kart theme).
 @export var kart_color := Color.RED
 @export_range(1, 5) var speed := 3
 @export_range(1, 5) var accel := 3

@@ -27,6 +27,8 @@ var font_cjk: Font
 var font_title: Font
 var font_brush: Font   # Ma Shan Zheng brush calligraphy, for greetings and couplets
 var characters: Array = []
+var kart_themes: Array = []
+var sel_theme := 0       # player's chosen kart theme (index into kart_themes), saved in user://settings.cfg
 var greetings: Array = []
 var couplets: Array = []
 var greet_bag: Array = []
@@ -51,6 +53,8 @@ func _ready() -> void:
 	fbrush.fallbacks = fb2
 	font_brush = fbrush
 	characters = Data.load_characters()
+	kart_themes = Data.load_kart_themes()
+	_load_settings()
 	greetings = Data.load_json_list(Data.GREETINGS, "greetings")
 	couplets = Data.load_json_list(Data.COUPLETS, "couplets")
 	for i in characters.size():
@@ -86,6 +90,23 @@ func _ready() -> void:
 		start_race()
 
 
+func _load_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load("user://settings.cfg")
+	var tid: String = cfg.get_value("player", "kart_theme", "imperial")
+	for i in kart_themes.size():
+		if kart_themes[i].id == tid:
+			sel_theme = i
+
+
+func set_theme(i: int) -> void:
+	sel_theme = i
+	var cfg := ConfigFile.new()
+	cfg.load("user://settings.cfg")
+	cfg.set_value("player", "kart_theme", kart_themes[i].id)
+	cfg.save("user://settings.cfg")
+
+
 ## Reports a game event to the performance monitor (no-op unless ?perf is on).
 func mark(tag: String) -> void:
 	if perf:
@@ -111,13 +132,14 @@ func _warm_up() -> void:
 	root.add_child(b)
 	b.global_position = at
 	b.emitting = true
-	var kart: Node3D = load(Data.KART_SCENE).instantiate()
-	root.add_child(kart)
-	kart.global_position = at - basis.y * 1.5
-	for nm in ["FlameL", "FlameR"]:
-		kart.get_node(nm).visible = true
-	for nm in ["FxBoost", "FxSplash", "FxDust"]:
-		kart.get_node(nm).emitting = true
+	for t in kart_themes.size():
+		var kart: Node3D = kart_themes[t].scene.instantiate()
+		root.add_child(kart)
+		kart.global_position = at - basis.y * 1.5 + basis.x * (t - 1) * 3.0
+		for nm in ["FlameL", "FlameR"]:
+			kart.get_node("Model/" + nm).visible = true
+		for nm in ["FxBoost", "FxSplash", "FxDust"]:
+			kart.get_node(nm).emitting = true
 	var props := track.warm_up_props(at + basis.z * 2.0, basis.x)
 	hud.prewarm_text(greetings)
 	for _i in 4:
@@ -190,7 +212,11 @@ func new_race(pa: int) -> void:
 	for k in roster.size():
 		var kt := Kart.new()
 		racer_root.add_child(kt)
-		kt.setup(self, characters[roster[k]], k, roster[k] == pa)
+		var player: bool = roster[k] == pa
+		# The player's kart, and the featured racer the menu's demo camera follows, use the chosen theme.
+		var chosen: bool = player or (pa < 0 and roster[k] == featured)
+		var theme: KartTheme = kart_themes[sel_theme] if chosen else kart_themes.pick_random()
+		kt.setup(self, characters[roster[k]], k, player, theme)
 		racers.append(kt)
 	P = null
 	for r in racers:

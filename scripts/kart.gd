@@ -1,7 +1,7 @@
 class_name Kart
 extends Node3D
-## One racer: arcade kart physics on the track plane and simple AI. Its model is the shared kart
-## scene (assets/karts/kart.tscn) painted in the character's colour, with the character's rider on top.
+## One racer: arcade kart physics on the track plane and simple AI. Its model is a kart theme scene
+## (assets/karts/<theme>/kart_<theme>.tscn) painted in the character's colour, with the rider on top.
 
 const STEER_RATE := 9.0   # how fast steering moves toward the input (full lock in ~0.11 s)
 
@@ -50,6 +50,7 @@ var new_best := false
 var model: Node3D
 var body: Node3D
 var wheels: Array = []
+var wheel_radii: Array = []
 var flames: Array = []
 var shield_m: Node3D
 var lantern_m: Node3D
@@ -66,7 +67,7 @@ static func steer_curve(x: float) -> float:
 	return signf(x) * (0.3 * a + 0.7 * a * a * a)
 
 
-func setup(m, ch: CharacterData, slot: int, player: bool) -> void:
+func setup(m, ch: CharacterData, slot: int, player: bool, theme: KartTheme) -> void:
 	main = m
 	C = ch
 	is_player = player
@@ -85,7 +86,7 @@ func setup(m, ch: CharacterData, slot: int, player: bool) -> void:
 	lane_goal = lat
 	lane_t = 1.0 + randf() * 2.0
 	skill = 0.93 + randf() * 0.06
-	_build()
+	_build(theme)
 	locate()
 	sync(0.0)
 
@@ -177,8 +178,8 @@ func sync(dt: float) -> void:
 	rotation.y = -a - PI / 2
 	model.rotation.y = rot
 	body.rotation.z = -steer_cur * 0.07
-	for w in wheels:
-		w.rotate_object_local(Vector3.UP, v * dt / 0.4)
+	for i in wheels.size():
+		wheels[i].rotate_object_local(Vector3.RIGHT, -v * dt / wheel_radii[i])
 	var fl := boost > 0
 	for f in flames:
 		f.visible = fl
@@ -192,15 +193,17 @@ func sync(dt: float) -> void:
 	fx_dust.emitting = off and not wet and v > 7 and lantern <= 0
 
 
-func _build() -> void:
-	model = load(Data.KART_SCENE).instantiate()
+func _build(theme: KartTheme) -> void:
+	model = theme.scene.instantiate()
 	add_child(model)
-	body = model.get_node("Body")
-	body.get_node("Chassis").material_override = Track.mat(C.kart_color, 0.0, 0.4)
-	body.get_node("Spoiler").material_override = Track.mat(C.kart_color.darkened(0.35))
+	body = model.get_node("Model")
+	var paint := Track.mat(C.kart_color, 0.0, 0.35)
+	var paint_dark := Track.mat(C.kart_color.darkened(0.35), 0.0, 0.45)
+	wheels.clear()
+	wheel_radii.clear()
+	_paint(body, paint, paint_dark)
 	body.get_node("RiderMount").add_child(C.rider_scene.instantiate())
-	wheels = model.get_node("Wheels").get_children()
-	flames = [model.get_node("FlameL"), model.get_node("FlameR")]
+	flames = [body.get_node("FlameL"), body.get_node("FlameR")]
 	shield_m = Data.scene("shield").instantiate()
 	shield_m.visible = false
 	model.get_node("ShieldMount").add_child(shield_m)
@@ -219,8 +222,25 @@ func _build() -> void:
 	_limit_shadows(model)
 
 
+## Recolours the theme model's "Paint" / "PaintDark" materials with this character's kart colour,
+## and collects the wheels (meshes named Wheel*), which spin around their local X axis.
+func _paint(n: Node, paint: Material, dark: Material) -> void:
+	for c in n.get_children():
+		if c is MeshInstance3D and c.mesh:
+			if c.name.begins_with("Wheel"):
+				wheels.append(c)
+				wheel_radii.append(maxf(c.mesh.get_aabb().size.y / 2.0, 0.1))
+			for i in c.mesh.get_surface_count():
+				var m: Material = c.mesh.surface_get_material(i)
+				if m and m.resource_name == "Paint":
+					c.set_surface_override_material(i, paint)
+				elif m and m.resource_name == "PaintDark":
+					c.set_surface_override_material(i, dark)
+		_paint(c, paint, dark)
+
+
 func _limit_shadows(n: Node) -> void:
 	for c in n.get_children():
-		if c is GeometryInstance3D and not (c.name in ["Chassis", "Torso", "Skull"]):
+		if c is GeometryInstance3D and not (c.name in ["Body", "Torso", "Skull"]):
 			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_limit_shadows(c)

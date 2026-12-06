@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/karts/models/kart_dragon.glb" id="1_ii150"]
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSansSC-Sub.otf" id="2_5fmtg"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6p6av"]
+albedo_color = Color(1, 0.5411765, 0.101960786, 1)
+roughness = 0.75
+emission_enabled = true
+emission = Color(1, 0.5411765, 0.101960786, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_uakkw"]
+top_radius = 0.0
+bottom_radius = 0.22
+height = 0.8
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6mvq2"]
+top_radius = 0.0
+bottom_radius = 0.22
+height = 0.8
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pqic4"]
+shading_mode = 0
+albedo_color = Color(1, 0.6039216, 0.101960786, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_1uat7"]
+material = SubResource("StandardMaterial3D_pqic4")
+radius = 0.14
+height = 0.28
+radial_segments = 6
+rings = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s00vn"]
+shading_mode = 0
+albedo_color = Color(0.8117647, 0.9098039, 1, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_v27vh"]
+material = SubResource("StandardMaterial3D_s00vn")
+radius = 0.14
+height = 0.28
+radial_segments = 6
+rings = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mhv15"]
+shading_mode = 0
+albedo_color = Color(0.7254902, 0.6431373, 0.41568628, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_5nu3s"]
+material = SubResource("StandardMaterial3D_mhv15")
+radius = 0.14
+height = 0.28
+radial_segments = 6
+rings = 3
+
+[node name="Kart" type="Node3D" unique_id=887494065]
+
+[node name="Model" type="Node3D" parent="." unique_id=793353868 instance=ExtResource("1_ii150")]
+
+[node name="RiderMount" type="Marker3D" parent="Model" unique_id=522685671]
+
+[node name="FlameL" type="MeshInstance3D" parent="Model" unique_id=943911869]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.45, 0.6, 1.5)
+visible = false
+material_override = SubResource("StandardMaterial3D_6p6av")
+mesh = SubResource("CylinderMesh_uakkw")
+
+[node name="FlameR" type="MeshInstance3D" parent="Model" unique_id=1129469394]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.45, 0.6, 1.5)
+visible = false
+material_override = SubResource("StandardMaterial3D_6p6av")
+mesh = SubResource("CylinderMesh_6mvq2")
+
+[node name="ShieldMount" type="Marker3D" parent="." unique_id=74081938]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+
+[node name="LanternMount" type="Marker3D" parent="." unique_id=109110077]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0.2)
+
+[node name="Tag" type="Label3D" parent="." unique_id=1808298406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
+visibility_range_begin = 7.0
+visibility_range_end = 55.0
+pixel_size = 0.01
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.96862745, 0.9019608, 1)
+outline_modulate = Color(0.36078432, 0.03137255, 0.0627451, 1)
+font = ExtResource("2_5fmtg")
+font_size = 44
+
+[node name="FxBoost" type="CPUParticles3D" parent="." unique_id=891072177]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 1.55)
+emitting = false
+amount = 24
+lifetime = 0.35
+mesh = SubResource("SphereMesh_1uat7")
+direction = Vector3(0, 1, 1)
+spread = 35.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 6.0
+scale_amount_min = 0.6
+scale_amount_max = 1.4
+
+[node name="FxSplash" type="CPUParticles3D" parent="." unique_id=1495349296]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 1.2)
+emitting = false
+amount = 24
+lifetime = 0.5
+mesh = SubResource("SphereMesh_v27vh")
+direction = Vector3(0, 1, 1)
+spread = 35.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 2.5
+initial_velocity_max = 5.0
+scale_amount_min = 0.6
+scale_amount_max = 1.4
+
+[node name="FxDust" type="CPUParticles3D" parent="." unique_id=1359835293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 1.4)
+emitting = false
+amount = 14
+lifetime = 0.5
+mesh = SubResource("SphereMesh_5nu3s")
+direction = Vector3(0, 1, 1)
+spread = 35.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.0
+scale_amount_min = 0.6
+scale_amount_max = 1.4

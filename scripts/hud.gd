@@ -43,6 +43,9 @@ var stat_bars: Array = []
 var sel_name: Label
 var sel_note: Label
 var start_b: Button
+var theme_row: HBoxContainer
+var theme_buttons: Array = []
+var theme_note: Label
 var result: Control
 var res_title: Label
 var res_sub: Label
@@ -449,6 +452,38 @@ func _build_menu() -> void:
 	sel_note = _label("", 17, false, GOLD)
 	sel_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	iv.add_child(sel_note)
+	# Kart theme picker (cosmetic only)
+	var kl := _label("Kart", 32, true, GOLD)
+	vb.add_child(kl)
+	theme_row = HBoxContainer.new()
+	theme_row.add_theme_constant_override("separation", 8)
+	vb.add_child(theme_row)
+	var tgroup := ButtonGroup.new()
+	for i in main.kart_themes.size():
+		var kt: KartTheme = main.kart_themes[i]
+		var b := Button.new()
+		b.toggle_mode = true
+		b.button_group = tgroup
+		b.text = "%s\n%s" % [kt.display_name, kt.chinese]
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 70)
+		b.add_theme_font_override("font", main.font_title)
+		b.add_theme_font_size_override("font_size", 18)
+		b.add_theme_stylebox_override("normal", _sb(Color(0, 0, 0, 0.3), Color(0.96, 0.76, 0.27, 0.35), 2, 14))
+		b.add_theme_stylebox_override("hover", _sb(Color(0, 0, 0, 0.4), GOLD, 2, 14))
+		b.add_theme_stylebox_override("pressed", _sb(RED, GOLD, 4, 14))
+		b.add_theme_stylebox_override("hover_pressed", _sb(RED, GOLD, 4, 14))
+		b.add_theme_stylebox_override("focus", _sb(Color(0, 0, 0, 0), Color.WHITE, 2, 14))
+		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(k, INK)
+		b.pressed.connect(_pick_theme.bind(i))
+		theme_row.add_child(b)
+		theme_buttons.append(b)
+	theme_note = _label("", 17, false, INK)
+	theme_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vb.add_child(theme_note)
+	theme_buttons[main.sel_theme].button_pressed = true
+	_pick_theme(main.sel_theme, false)
 	start_b = _button("Race as Goat")
 	start_b.pressed.connect(func(): main.start_race())
 	vb.add_child(start_b)
@@ -538,6 +573,15 @@ func _build_pause() -> void:
 	var q := _button("Quit to menu", false, 24)
 	q.pressed.connect(func(): main.to_menu())
 	vb.add_child(q)
+
+
+func _pick_theme(i: int, save := true) -> void:
+	var t: KartTheme = main.kart_themes[i]
+	theme_note.text = t.description + " Looks only: every kart drives the same."
+	if save:
+		main.set_theme(i)
+		main.new_race(-1)          # refresh the demo race behind the menu
+		main.state = main.MENU
 
 
 func _pick(i: int) -> void:

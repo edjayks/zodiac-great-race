@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="KartTheme" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/karts/imperial/kart_imperial.tscn" id="1_mg6pq"]
+[ext_resource type="Script" path="res://scripts/kart_theme.gd" id="2_cgfds"]
+
+[resource]
+script = ExtResource("2_cgfds")
+id = "imperial"
+display_name = "Imperial Chariot"
+chinese = "御车"
+description = "Red lacquer and gold, with bells on the crossbar and pennants flying at the back."
+scene = ExtResource("1_mg6pq")

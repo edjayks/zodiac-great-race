@@ -12,7 +12,8 @@ project.godot, main.tscn, export_presets.cfg   Godot project files (open project
 scripts/        Game code (GDScript)
 assets/
   characters/<id>/   One folder per racer: <id>.tres (stats, colours, names) + <id>_rider.tscn (model)
-  karts/kart.tscn    The shared kart, painted per character at runtime
+  karts/<theme>/     One folder per kart theme (Imperial, Dragon, Lion Dance): <theme>.tres + kart_<theme>.tscn
+  karts/models/      Blender exports (.glb) of the kart themes
   items/             Item box, firecracker, mandarin orange, lion shield, lantern float, Nian ring
   props/             Trees, lantern post, pagoda, start gate, bridge post/rail, hill
   tracks/            Track layouts (river_crossing.tres)
@@ -39,9 +40,9 @@ Controls: ← → or A/D steer, ↓ brake, Space item, P pause. On touch screens
 
 ## Edit the models
 
-Trees and bushes (and soon the kart and riders) are modelled in **Blender 5.3** (free, blender.org).
+Trees, bushes and the three kart themes (and soon the riders) are modelled in **Blender 5.3** (free, blender.org).
 
-1. Open the model's file in `art/props/`, for example `tree_blossom.blend`. Each variant is a separate object.
+1. Open the model's file: `art/props/` for plants (for example `tree_blossom.blend`, where each variant is a separate object), or `art/karts/` for karts (for example `kart_dragon.blend`). On a kart, keep the parts named `Body` and `WheelFL/FR/RL/RR`, and keep the materials named `Paint`/`PaintDark` for the parts that should take each animal's colour.
 2. Edit and save.
 3. Export: run `art/tools/export_all.sh` in Terminal. It writes `.glb` files into `assets/props/models/`.
 4. Open or run the project in Godot so it picks up the new models.

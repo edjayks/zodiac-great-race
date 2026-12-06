@@ -21,7 +21,13 @@ const CHARACTERS := [
 const FEATURED := "goat"
 const TRACK := "res://assets/tracks/river_crossing.tres"
 
-const KART_SCENE := "res://assets/karts/kart.tscn"
+## Kart looks the player can pick (menu order). Add one by creating assets/karts/<id>/ with
+## <id>.tres (KartTheme) and kart_<id>.tscn, and listing the .tres here.
+const KART_THEMES := [
+	"res://assets/karts/imperial/imperial.tres",
+	"res://assets/karts/dragon/dragon.tres",
+	"res://assets/karts/lion/lion.tres",
+]
 const SCENES := {
 	"item_box": "res://assets/items/item_box.tscn",
 	"firecracker": "res://assets/items/firecracker.tscn",
@@ -82,6 +88,13 @@ static func load_json_list(path: String, key: String) -> Array:
 		return d[key]
 	push_error("Bad JSON in " + path)
 	return []
+
+
+static func load_kart_themes() -> Array:
+	var out: Array = []
+	for p in KART_THEMES:
+		out.append(load(p))
+	return out
 
 
 static func load_characters() -> Array:

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="KartTheme" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/karts/dragon/kart_dragon.tscn" id="1_dnuca"]
+[ext_resource type="Script" path="res://scripts/kart_theme.gd" id="2_6ddod"]
+
+[resource]
+script = ExtResource("2_6ddod")
+id = "dragon"
+display_name = "Dragon Chariot"
+chinese = "龙车"
+description = "A dragon-head prow, scales along the sides and a curling tail."
+scene = ExtResource("1_dnuca")

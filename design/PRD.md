@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Playable prototype (v0.5, single player, 1 track) |
+| Status | Playable prototype (v0.6, single player, 1 track) |
 | Engine | Godot 4.7.2, Compatibility renderer, Web (HTML5) export |
 | Target release | Soft launch 18–22 Jan 2027 · Lunar New Year 6 Feb 2027 · Chap Goh Mei finale 20 Feb 2027 |
 | Last updated | 6 Dec 2026 |
@@ -83,6 +83,21 @@ Surfaces and modifiers:
 | Lantern Float | × 1.06, ignores surface penalties |
 
 When a racer is hit, it spins out (speed decays with factor 0.2 per second, no control), then is immune for 1 s. Hits don't stack while spinning.
+
+### 3.3a Karts: ancient Chinese chariots, three themes
+
+Every kart is based on an ancient Chinese chariot without the horse: a lacquered carriage box (舆) with gold rails, a curved front shaft (辕), and four big spoked wooden wheels with bronze hubs (larger at the back). The carriage floor sits at about 0.62 m and the rear wall is low, so the chase camera sees the rider.
+
+| Theme | 中文 | Look |
+|---|---|---|
+| Imperial Chariot | 御车 | Crossbar with gold bells on the shaft, gold medallions on the sides, twin yellow pennants at the back. Default. |
+| Dragon Chariot | 龙车 | Gold dragon-head prow with horns, whiskers and teeth; scales along the sides; curling tail with gold fins. |
+| Lion Dance Chariot | 醒狮车 | Lion-dance head on the front (big eyes, gold lids, mirror, horn, white fur beard), fur puffs along the rails, fluffy tail. |
+
+- Themes are **cosmetic only**: every kart drives the same, and the menu says so.
+- The lacquered parts (materials named `Paint` and `PaintDark`) take the character's kart colour, so each animal stays recognisable in any theme.
+- The player picks a theme in the menu's **Kart** row. The choice is saved in `user://settings.cfg` (`[player] kart_theme`). The featured racer the menu's demo camera follows also uses it, as a live preview.
+- AI racers get a random theme each race.
 
 ### 3.4 Goat Raft (drafting)
 
@@ -230,7 +245,8 @@ General rules:
 
 | Asset | Required structure |
 |---|---|
-| `assets/karts/kart.tscn` | `Body/Chassis` and `Body/Spoiler` (recoloured with the character's `kart_color` at runtime), `Body/RiderMount` (rider is added here; tilts with steering), `Wheels/*` (each spins around its local Y axis), `FlameL`, `FlameR` (shown while boosting), `ShieldMount`, `LanternMount`, `Tag` (Label3D name tag), `FxBoost`, `FxSplash`, `FxDust` (CPUParticles3D). |
+| `assets/karts/<id>/kart_<id>.tscn` | One scene per kart theme. Root `Kart` holds: `Model` (the instanced `assets/karts/models/kart_<id>.glb`; tilts with steering) with children added in the scene: `RiderMount` (the rider is added here), `FlameL`, `FlameR` (shown while boosting). At the root: `ShieldMount`, `LanternMount`, `Tag` (Label3D name tag), `FxBoost`, `FxSplash`, `FxDust` (CPUParticles3D). Inside the model: `Body` (one mesh, the only kart part that casts a shadow) and `WheelFL`, `WheelFR`, `WheelRL`, `WheelRR` (any mesh named `Wheel*` spins around its local X axis at a rate set by its radius). Surfaces whose material is named `Paint` / `PaintDark` are recoloured with the character's kart colour / a darker shade. |
+| `assets/karts/<id>/<id>.tres` | `KartTheme`: id, display_name, chinese, description, scene. Listed in `Data.KART_THEMES` (menu order). |
 | `assets/characters/<id>/<id>_rider.tscn` | Root Node3D in kart space (same origin as the kart). The head sits at about (0, 1.85, 0.2), seated over the kart. |
 | `assets/characters/<id>/<id>.tres` | `CharacterData`: id, display_name, chinese, head_color, kart_color, speed, accel, handling, weight (1–5), raft_multiplier, special, rider_scene. |
 | `assets/items/*.tscn` | Root Node3D. `nian_ring.tscn` must have a `Ring` MeshInstance3D (its material is duplicated and faded at runtime). |
@@ -247,20 +263,24 @@ General rules:
 - **Character:** create `assets/characters/<id>/` with `<id>_rider.tscn` (copy an existing rider) and `<id>.tres` (a new CharacterData pointing at the rider). Add the `.tres` path to `Data.CHARACTERS`. The menu grid, minimap colour, results table and best times pick it up automatically.
 - **Item:** add an id to `Data.ITEMS` and `Data.INFO`, a weight in `main.gd roll_item()`, the effect in `use_item()`, AI rules in `_ai_use()`, a HUD icon in `hud.gd ItemSlot._draw()`, and a scene in `assets/items/` registered in `Data.SCENES` if it appears in the world.
 - **Prop:** create the scene under `assets/props/` following 8.3, register it in `Data.SCENES`, and place or scatter it from `track.gd`.
+- **Kart theme:** model it in Blender as `art/karts/kart_<id>.blend` (an empty `Kart<Id>` with `Body` and four `Wheel*` children; copy an existing file), export it, then create `assets/karts/<id>/kart_<id>.tscn` (copy an existing theme scene and swap the model) and `assets/karts/<id>/<id>.tres`, and add the `.tres` to `Data.KART_THEMES`. Add its Chinese name's characters to the fonts.
 - **Track:** create a new `TrackData` `.tres`. For now, switch `Data.TRACK` to it; track selection is in the backlog.
 - **Greetings and couplets:** edit `assets/text/greetings.json` or `assets/text/couplets.json`, then rebuild the fonts (next point). JSON files are exported because the Web preset's include filter is `assets/text/*.json`.
 - **Chinese text:** both Chinese fonts are subsets. Any new Chinese character (in scripts, scenes, resources or the JSON text files) must be added to them, or it renders as a box on the web. Run `python3 tools/subset_fonts.py --noto <NotoSansCJK-Bold.ttc> --mashan <MaShanZheng-Regular.ttf>`. It scans the project for every Chinese character and rebuilds both subsets; its header says where to download the full fonts. About 340 characters are used today.
 
 ### 8.5 Art pipeline (Blender)
 
-Models that need real shapes are made in **Blender 5.3** and exported to glTF binary (`.glb`) for Godot. Done so far: trees and bushes. Next: the kart, then the 12 riders, one at a time.
+Models that need real shapes are made in **Blender 5.3** and exported to glTF binary (`.glb`) for Godot. Done so far: trees and bushes (v0.4) and the chariot kart in three themes (v0.6). Next: the 12 riders, one at a time, starting with the Goat.
 
 | Path | What it is |
 |---|---|
 | `art/` | Blender sources. `art/.gdignore` keeps Godot from trying to import `.blend` files. |
-| `art/props/<kind>.blend` | One file per kind of model. Its variants sit side by side as separate top-level objects, for example `TreeBlossomA` and `TreeBlossomB`. |
-| `assets/props/models/<name>.glb` | Exports used by the game, one per object, named in snake_case (`TreeBlossomA` becomes `tree_blossom_a.glb`). Don't edit these; re-export instead. |
-| `art/tools/export_glb.py` | Exports every top-level mesh object of the open `.blend`, moving each to the origin for export. |
+| `art/props/<kind>.blend` | One file per kind of plant. Its variants sit side by side as separate top-level objects, for example `TreeBlossomA` and `TreeBlossomB`. |
+| `art/karts/kart_<theme>.blend` | One file per kart theme: an empty `Kart<Theme>` with children `Body` and `WheelFL/FR/RL/RR`. Blender +Y is the kart's forward. |
+| `assets/<folder>/models/<name>.glb` | Exports used by the game, one per top-level object, named in snake_case (`TreeBlossomA` becomes `tree_blossom_a.glb`, `KartDragon` becomes `kart_dragon.glb`). A `.blend` in `art/<folder>/` exports to `assets/<folder>/models/`. Don't edit these; re-export instead. |
+| `art/tools/export_glb.py` | Exports every top-level object (with its children) of the open `.blend`, moving each to the origin for export. |
+| `art/tools/meshkit.py` | Shared mesh helpers (boxes, cylinders, tubes, spheres, panels) for the generator scripts. |
+| `art/tools/generate_karts.py` | The script that first generated the three kart themes (same warning as below). |
 | `art/tools/export_all.sh` | Re-exports every `.blend` under `art/` (macOS default Blender path; override with `BLENDER=`). |
 | `art/tools/generate_vegetation.py` | The script that first generated the plant models. Re-running it overwrites the `.blend` files and any hand edits, so normally edit the `.blend` files instead. |
 
@@ -268,7 +288,9 @@ Modelling rules:
 
 - Units are metres, Z-up in Blender (the exporter converts to Godot's Y-up). The origin is on the ground at the base of the model.
 - Style: stylised, faceted (flat-shaded) with a fine facet size, plain colour materials (Principled BSDF base colour and roughness). No textures for now.
-- Triangle budgets, because hundreds are drawn at once on phones: trees up to about 5,000, bushes up to about 2,800. Current counts: blossom 4,816, mandarin 4,074, shade tree 2,816, green bush 1,280, flowering bush 2,720. (v0.4 used about 1/5 of this; detail was raised 5× in v0.4.1.) Godot generates LODs on import for distant copies.
+- Triangle budgets, because hundreds are drawn at once on phones: trees up to about 5,000, bushes up to about 2,800, karts up to about 9,000 (8 on track). Current karts: Imperial 5,280, Dragon 6,842, Lion Dance 8,634 (each wheel 820).
+- Kart materials: `Paint`, `PaintDark` (recoloured per character), `Gold`, `Bronze`, `Wood`, `WoodDark`, `White`, `Black`, plus theme extras (`Flag`, `FlagTrim`, `Fur`, `LionMouth`, `Mirror`). Double-sided parts (flags) use a material with backface culling off.
+- Current tree and bush counts: blossom 4,816, mandarin 4,074, shade tree 2,816, green bush 1,280, flowering bush 2,720. (v0.4 used about 1/5 of this; detail was raised 5× in v0.4.1.) Godot generates LODs on import for distant copies.
 - Every material is a separate draw call per scattered area, so keep each model to about 3–5 materials.
 - Colours follow the palette: blossom pinks #e2669a, #f08fb6, #f8c2d7; leaf greens #2a6f34 to #62ad4c; mandarin #f58a1f; flowers #d6246e and #e0281f.
 
@@ -309,7 +331,7 @@ To change a model: open the `.blend` in Blender, edit, save, run `art/tools/expo
 5. During the countdown the HUD shows "1st" until positions are first computed.
 6. Firecrackers follow the track centre line at a fixed lateral offset rather than flying freely.
 7. AI racers don't aim for item boxes or boost pads, and don't brake.
-8. Trees and bushes are Blender models. The kart, riders, items and other props are still simple placeholder shapes from Godot primitive meshes.
+8. Trees, bushes and karts are Blender models. Riders, items and the other props are still simple placeholder shapes from Godot primitive meshes.
 9. Portrait play is supported but cramped. Landscape is recommended.
 10. First load downloads about 10 MB compressed (the Godot engine), behind the branded loading screen.
 11. The loading screen's title font comes from Google Fonts. Where that's blocked, it falls back to a system font.
@@ -324,7 +346,8 @@ To change a model: open the `.blend` in Blender, edit, save, run `art/tools/expo
 - Audio: festive drum-and-gong music loop, engine hum, item sounds (firecracker pop, lion-dance cymbal, orange slip, Nian roar), countdown, "Huat!".
 - Art pass: proper low-poly models for the 12 riders, the kart, items and props, keeping the node conventions in 8.3.
 - Favicon, plus Open Graph image and tags for share previews on WhatsApp and Facebook (the loading screen is done).
-- Modelling pass in Blender, one asset at a time: ~~roadside trees and bushes~~ (done, v0.4), the kart (more detail), then each zodiac rider (more detail), starting with the Goat.
+- Modelling pass in Blender, one asset at a time: ~~roadside trees and bushes~~ (done, v0.4), ~~the kart~~ (chariot with three themes, done, v0.6), then each zodiac rider (more detail), starting with the Goat.
+- More kart themes (ideas: Lantern Float carriage, Golden Ingot, Phoenix), possibly unlocked by finishing places.
 - Fullscreen button, and an orientation prompt on phones.
 - Graphics quality setting (High/Low): Low would use fewer trees and bushes, shorter shadows and no MSAA.
 
