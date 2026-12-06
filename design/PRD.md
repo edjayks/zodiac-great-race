@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Playable prototype (v0.3, single player, 1 track) |
+| Status | Playable prototype (v0.4, single player, 1 track) |
 | Engine | Godot 4.7.2, Compatibility renderer, Web (HTML5) export |
 | Target release | Soft launch 18–22 Jan 2027 · Lunar New Year 6 Feb 2027 · Chap Goh Mei finale 20 Feb 2027 |
 | Last updated | 6 Dec 2026 |
@@ -176,7 +176,7 @@ Defined in `assets/tracks/river_crossing.tres` (`TrackData`).
 - **River:** runs east–west along z = 92 + 7·sin(x/36), half-width 6 m, with sandy banks. The road crosses it twice on **wooden bridges**: the road rises 0.9 m, has plank colouring, and red rails on posts.
 - **Start/finish:** a checkered line at sample 0 and the red **起点 START** gate.
 - **Couplet archways:** 5 red archways over the road at 5%, 31%, 53%, 69% and 90% of the lap (`TrackData.couplet_gates`; moved forward automatically if one would land on a bridge). Each shows a **spring couplet (新年对联)** in gold brush calligraphy: the upper line (上联) on the right board as you drive towards it, the lower line (下联) on the left board, and the banner (横批) across the top. Every race picks a fresh random set from the 68 couplets in `assets/text/couplets.json`, with no repeats within a race.
-- Scenery: lantern posts every 22 samples on both sides, 420 trees (blossom 34%, mandarin 21%, green 45%) kept clear of the road and river, 26 distant hills, and pagodas at up to 4 spots.
+- Scenery: lantern posts every 22 samples on both sides. 300 trees (blossom 34%, mandarin 21%, broad shade trees 45%, two model variants each) kept at least 7 m from the road edge and clear of the river. 260 roadside bushes (green 62%, flowering bougainvillea-style 38%) placed 4.4–16 m from the road edge. Also 26 distant hills and pagodas at up to 4 spots. Counts and mixes are in `TrackData` (`tree_count`, `bush_count`, `tree_mix`, `bush_mix`).
 - Lighting: a warm late-afternoon sun with 80 m shadows, a procedural sky, and light fog (`assets/environment/festival_day.tres`).
 
 ---
@@ -233,7 +233,8 @@ General rules:
 | `assets/characters/<id>/<id>.tres` | `CharacterData`: id, display_name, chinese, head_color, kart_color, speed, accel, handling, weight (1–5), raft_multiplier, special, rider_scene. |
 | `assets/items/*.tscn` | Root Node3D. `nian_ring.tscn` must have a `Ring` MeshInstance3D (its material is duplicated and faded at runtime). |
 | `assets/fx/burst.tscn` | A one-shot CPUParticles3D root whose mesh material uses vertex colour, so the code can tint it with `color`. |
-| `assets/props/*.tscn` | Props drawn with `scatter()` (trees, lantern post, bridge post and rail, hill) must contain **only MeshInstance3D nodes** (any nesting). No scripts, lights or particles, because `scatter()` turns each mesh into a MultiMesh. `start_gate.tscn` and `pagoda.tscn` are instanced, so they may contain anything. The start gate spans X with the road running along Z. |
+| `assets/props/*.tscn` | Props drawn with `scatter()` (trees, bushes, lantern post, bridge post and rail, hill) must contain **only MeshInstance3D nodes** (any nesting, including inside an instanced `.glb`). No scripts, lights or particles, because `scatter()` turns each mesh into a MultiMesh. Materials can be per-surface (from a `.glb`) or `material_override`. `start_gate.tscn`, `pagoda.tscn` and `couplet_gate.tscn` are instanced, so they may contain anything. The start gate spans X with the road running along Z. |
+| Tree and bush variants | One scene per variant: `<kind>_a.tscn`, `<kind>_b.tscn` (or just `<kind>.tscn` when there's only one), each wrapping `assets/props/models/<same name>.glb`. A kind listed in `TrackData.tree_mix` or `bush_mix` automatically uses all of its variants registered in `Data.SCENES`. |
 | `assets/tracks/*.tres` | `TrackData`. Sample 0 is the start line, and racers drive towards control point 1. |
 | `assets/props/couplet_gate.tscn` | Instanced (not scattered). Must keep Label3D nodes `UpperText`, `LowerText`, `BannerText` and the `couplet_gate.gd` script. Built for a 10 m road half-width (posts at ±12.2 m). Text faces +Z, the side racers approach from. |
 | `assets/text/greetings.json` | `{"greetings": [{"zh", "py", "en"}, …]}`: Chinese, pinyin with tone marks, English meaning. |
@@ -248,7 +249,29 @@ General rules:
 - **Greetings and couplets:** edit `assets/text/greetings.json` or `assets/text/couplets.json`, then rebuild the fonts (next point). JSON files are exported because the Web preset's include filter is `assets/text/*.json`.
 - **Chinese text:** both Chinese fonts are subsets. Any new Chinese character (in scripts, scenes, resources or the JSON text files) must be added to them, or it renders as a box on the web. Run `python3 tools/subset_fonts.py --noto <NotoSansCJK-Bold.ttc> --mashan <MaShanZheng-Regular.ttf>`. It scans the project for every Chinese character and rebuilds both subsets; its header says where to download the full fonts. About 340 characters are used today.
 
-### 8.5 Build, test and deploy
+### 8.5 Art pipeline (Blender)
+
+Models that need real shapes are made in **Blender 5.3** and exported to glTF binary (`.glb`) for Godot. Done so far: trees and bushes. Next: the kart, then the 12 riders, one at a time.
+
+| Path | What it is |
+|---|---|
+| `art/` | Blender sources. `art/.gdignore` keeps Godot from trying to import `.blend` files. |
+| `art/props/<kind>.blend` | One file per kind of model. Its variants sit side by side as separate top-level objects, for example `TreeBlossomA` and `TreeBlossomB`. |
+| `assets/props/models/<name>.glb` | Exports used by the game, one per object, named in snake_case (`TreeBlossomA` becomes `tree_blossom_a.glb`). Don't edit these; re-export instead. |
+| `art/tools/export_glb.py` | Exports every top-level mesh object of the open `.blend`, moving each to the origin for export. |
+| `art/tools/export_all.sh` | Re-exports every `.blend` under `art/` (macOS default Blender path; override with `BLENDER=`). |
+| `art/tools/generate_vegetation.py` | The script that first generated the plant models. Re-running it overwrites the `.blend` files and any hand edits, so normally edit the `.blend` files instead. |
+
+Modelling rules:
+
+- Units are metres, Z-up in Blender (the exporter converts to Godot's Y-up). The origin is on the ground at the base of the model.
+- Style: stylised low-poly, flat-shaded faces, plain colour materials (Principled BSDF base colour and roughness). No textures for now.
+- Triangle budgets, because hundreds are drawn at once on phones: trees up to about 1,000, bushes up to about 550. Current counts: blossom 1,004, mandarin 871, shade tree 584, green bush 240, flowering bush 520. Godot generates LODs on import for distant copies.
+- Colours follow the palette: blossom pinks #e2669a, #f08fb6, #f8c2d7; leaf greens #2a6f34 to #62ad4c; mandarin #f58a1f; flowers #d6246e and #e0281f.
+
+To change a model: open the `.blend` in Blender, edit, save, run `art/tools/export_all.sh` (or File ▸ Export ▸ glTF 2.0 with the same name into `assets/props/models/`), then open or run the project in Godot so it re-imports. To add a variant, add a new top-level object (for example `TreeGreenC`), export it, create `assets/props/tree_green_c.tscn` wrapping the `.glb` (copy an existing one), and register it in `Data.SCENES`.
+
+### 8.6 Build, test and deploy
 
 - **Run:** open `project.godot` in Godot 4.7.2 and press F5.
 - **Automated race:** `ZGR_AUTOPILOT=1 godot --headless --fixed-fps 60 --quit-after 6000` lets the AI drive the player's kart and prints `FINISH place=… time=…`. Use it after any change to physics, track or items. On the web, adding `?autopilot` to the URL does the same, which helps when checking visuals in a browser.
@@ -272,12 +295,12 @@ General rules:
 
 1. No audio yet (music or sound effects).
 2. Touch controls are tested only in browser emulation. They need checking on real iOS and Android devices, including multi-touch (steering and item use at the same time).
-3. Frame rate on mid-range phones isn't measured yet. Possible levers: directional shadow distance and size, tree count, MSAA (currently 2×), particle counts.
+3. Frame rate on mid-range phones isn't measured yet. The scenery is now about 300k triangles before LOD (trees cast shadows; bushes don't). Possible levers: `tree_count` and `bush_count`, directional shadow distance and size, MSAA (currently 2×), particle counts.
 4. Placings show "4th" (number-4 guideline).
 5. During the countdown the HUD shows "1st" until positions are first computed.
 6. Firecrackers follow the track centre line at a fixed lateral offset rather than flying freely.
 7. AI racers don't aim for item boxes or boost pads, and don't brake.
-8. All models are simple placeholder shapes from Godot primitive meshes.
+8. Trees and bushes are Blender models. The kart, riders, items and other props are still simple placeholder shapes from Godot primitive meshes.
 9. Portrait play is supported but cramped. Landscape is recommended.
 10. First load downloads about 10 MB compressed (the Godot engine), behind the branded loading screen.
 11. The loading screen's title font comes from Google Fonts. Where that's blocked, it falls back to a system font.
@@ -292,7 +315,7 @@ General rules:
 - Audio: festive drum-and-gong music loop, engine hum, item sounds (firecracker pop, lion-dance cymbal, orange slip, Nian roar), countdown, "Huat!".
 - Art pass: proper low-poly models for the 12 riders, the kart, items and props, keeping the node conventions in 8.3.
 - Favicon, plus Open Graph image and tags for share previews on WhatsApp and Facebook (the loading screen is done).
-- Modelling pass, one asset at a time: roadside trees and bushes (more realistic), the kart (more detail), then each zodiac rider (more detail).
+- Modelling pass in Blender, one asset at a time: ~~roadside trees and bushes~~ (done, v0.4), the kart (more detail), then each zodiac rider (more detail), starting with the Goat.
 - Fullscreen button, and an orientation prompt on phones.
 
 **P1: launch (6 Feb 2027)**

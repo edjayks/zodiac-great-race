@@ -121,6 +121,7 @@ func build(d: TrackData) -> void:
 	_bridges()
 	_lanterns()
 	_trees()
+	_bushes()
 	_hills()
 	_pagodas()
 	_couplet_gates()
@@ -333,28 +334,83 @@ func _lanterns() -> void:
 	scatter(Data.scene("lantern_post"), posts)
 
 
+## Variant scene keys for a kind, e.g. "tree_blossom" -> tree_blossom_a, tree_blossom_b.
+func _variants(kind: String) -> Array:
+	var out: Array = []
+	for key in Data.SCENES:
+		if key == kind or (key.begins_with(kind + "_") and key.length() == kind.length() + 2):
+			out.append(key)
+	return out
+
+
+func _pick(rng: RandomNumberGenerator, mix: Dictionary) -> String:
+	var total := 0.0
+	for k in mix:
+		total += mix[k]
+	var x := rng.randf() * total
+	for k in mix:
+		x -= mix[k]
+		if x <= 0:
+			var v := _variants(k)
+			return v[rng.randi() % v.size()]
+	return _variants(mix.keys()[0])[0]
+
+
+func _scatter_mix(groups: Dictionary) -> void:
+	for key in groups:
+		scatter(Data.scene(key), groups[key], key.begins_with("tree"))
+
+
 func _trees() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = data.scenery_seed
-	var kinds := {"tree_blossom": [], "tree_mandarin": [], "tree_green": []}
+	var groups := {}
 	var count := 0
-	for _t in data.tree_count * 4:
+	for _t in data.tree_count * 6:
 		if count >= data.tree_count:
 			break
 		var x := rng.randf_range(-90, WW + 90)
 		var z := rng.randf_range(-90, WH + 90)
 		if absf(z - ry(x)) < RW + 5:
 			continue
-		if min_dist(x, z) < HW + 6:
+		if min_dist(x, z) < HW + 7:
+			continue
+		count += 1
+		var s := rng.randf_range(0.85, 1.3)
+		var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), Vector3(x, 0, z))
+		var key := _pick(rng, data.tree_mix)
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(xf)
+	_scatter_mix(groups)
+
+
+## Bushes line the roadside, between the curb and the lantern posts and a little beyond.
+func _bushes() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = data.scenery_seed + 1
+	var groups := {}
+	var count := 0
+	for _t in data.bush_count * 6:
+		if count >= data.bush_count:
+			break
+		var i := rng.randi() % N
+		if hgt[i] > 0.12:
+			continue
+		var side := -1.0 if rng.randf() < 0.5 else 1.0
+		var p := pts[i] + nrm[i] * side * rng.randf_range(HW + 4.4, HW + 16.0)
+		if absf(p.y - ry(p.x)) < RW + 3:
+			continue
+		if min_dist(p.x, p.y) < HW + 3.6:
 			continue
 		count += 1
 		var s := rng.randf_range(0.8, 1.35)
-		var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), Vector3(x, 0, z))
-		var k := rng.randf()
-		var kind := "tree_blossom" if k < 0.34 else ("tree_mandarin" if k < 0.55 else "tree_green")
-		kinds[kind].append(xf)
-	for kind in kinds:
-		scatter(Data.scene(kind), kinds[kind])
+		var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), Vector3(p.x, 0, p.y))
+		var key := _pick(rng, data.bush_mix)
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(xf)
+	_scatter_mix(groups)
 
 
 func _hills() -> void:

@@ -26,7 +26,11 @@ extends Resource
 @export var couplet_gates := PackedFloat32Array([0.05, 0.31, 0.53, 0.69, 0.9])
 
 @export_group("Scenery")
-@export var tree_count := 420
+@export var tree_count := 300
+@export var bush_count := 260
+## Relative mix of trees and bushes (scene keys from Data.SCENES). Variants of a kind share its weight.
+@export var tree_mix := {"tree_blossom": 0.34, "tree_mandarin": 0.21, "tree_green": 0.45}
+@export var bush_mix := {"bush_green": 0.62, "bush_flowering": 0.38}
 @export var scenery_seed := 2027
 @export var lantern_spacing := 22
 @export var pagoda_spots := PackedVector2Array()

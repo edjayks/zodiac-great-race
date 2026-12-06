@@ -20,6 +20,8 @@ assets/
   environment/       Sky, light and fog settings
   text/              New Year greetings (greetings.json) and spring couplets (couplets.json)
   fonts/             Lilita One, Noto Sans SC subset, Ma Shan Zheng subset (with OFL licences)
+  props/models/      Blender exports (.glb) used by the tree and bush scenes
+art/            Blender sources (.blend) and export scripts (see "Edit the models")
 web/shell.html  The branded loading page used by the web export
 tools/          Helper scripts (subset_fonts.py rebuilds the Chinese font subsets)
 build/web/      The exported web build. A GitHub Actions workflow publishes it to GitHub Pages.
@@ -34,6 +36,17 @@ design/PRD.md   Product requirements: the source of truth for the game's design.
 3. Press **F5** to play.
 
 Controls: ← → or A/D steer, ↓ brake, Space item, P pause. On touch screens, a steering bar sits at the bottom left and the item button at the bottom right.
+
+## Edit the models
+
+Trees and bushes (and soon the kart and riders) are modelled in **Blender 5.3** (free, blender.org).
+
+1. Open the model's file in `art/props/`, for example `tree_blossom.blend`. Each variant is a separate object.
+2. Edit and save.
+3. Export: run `art/tools/export_all.sh` in Terminal. It writes `.glb` files into `assets/props/models/`.
+4. Open or run the project in Godot so it picks up the new models.
+
+The modelling rules (units, style, triangle budgets, naming) are in `design/PRD.md` under "Art pipeline".
 
 ## Rebuild the web version
 
