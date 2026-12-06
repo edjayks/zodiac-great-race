@@ -100,8 +100,18 @@ func _process(dt: float) -> void:
 
 
 ## Where the menu camera should be. Portrait screens get a wider shot with the kart higher up.
+var closeup := false   # dev: frame the rider's head and shoulders
+
+
 func camera_transform(portrait: bool) -> Transform3D:
 	var x := ORIGIN.x + pos * SPACING
+	if closeup and current >= 0:
+		var mount: Node3D = displays[current].find_child("RiderMount", true, false)
+		if mount:
+			var g := mount.global_transform
+			var head := g * Vector3(0, 2.1, 0.0)
+			var e := head + (g.basis * Vector3(0.9, 0.15, -1.6)).normalized() * 1.9
+			return Transform3D(Basis.looking_at(head - e, Vector3.UP), e)
 	var eye := Vector3(x, 2.5, 7.4) if not portrait else Vector3(x, 4.0, 12.5)
 	var look := Vector3(x, 1.2, 0) if not portrait else Vector3(x, -0.3, 0)
 	return Transform3D(Basis.looking_at(look - eye, Vector3.UP), eye)

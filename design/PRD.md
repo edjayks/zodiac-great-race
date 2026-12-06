@@ -293,6 +293,8 @@ General rules:
 
 Models that need real shapes are made in **Blender 5.3** and exported to glTF binary (`.glb`) for Godot. Done so far: trees and bushes (v0.4), the chariot kart in three themes (v0.6) and the Goat rider (v0.9). Next: the other 11 riders, one at a time.
 
+**Rider look.** Riders are stylised-realistic: real animal anatomy (for the Goat a long snout and jaw, brow ridges, set-in amber eyes with horizontal pupils and eyelids, nostrils, drooping ears, a beard, ridged horns and a neck), fur with a strand texture and soft colour markings, and a body with shoulders and cloth folds under the outfit. Dev flag `?closeup` (or `ZGR_CLOSEUP=1`) frames the selected rider's face in the showroom.
+
 **Rider outfits.** 2027 is the Year of the Goat, so every rider wears a Lunar New Year outfit, and the Goat's is the grandest: an imperial red silk robe with a gold wave-pattern hem, a jade-and-gold belt, a gold cash-coin medallion, a three-layer cloud collar (云肩) with pearl drops, wide sleeves with gold cuffs, a flowing red cape, gold-ringed ram horns with red tassels, and a gold crown (金冠) with jewelled petals, a red pearl and pearl strings (步摇). The other animals get simpler festive outfits (for example a red jacket with gold trim, a hat or headband, a tassel or lantern charm), so the Goat stands out.
 
 | Path | What it is |
@@ -300,6 +302,9 @@ Models that need real shapes are made in **Blender 5.3** and exported to glTF bi
 | `art/` | Blender sources. `art/.gdignore` keeps Godot from trying to import `.blend` files. |
 | `art/props/<kind>.blend` | One file per kind of plant. Its variants sit side by side as separate top-level objects, for example `TreeBlossomA` and `TreeBlossomB`. |
 | `art/characters/<id>_rider.blend` | One file per rider, made by `art/tools/generate_riders.py -- <id>`: an empty `<Id>Rider` with two meshes, `Torso` (body and outfit) and `Skull` (head, face, horns, headwear). Both cast shadows. Exports to `assets/characters/models/<id>_rider.glb`; the rider scene `assets/characters/<id>/<id>_rider.tscn` instances it (the Goat at 1.15× scale). |
+| `art/tools/sdfkit.py` | Sculpts organic shapes (heads, bodies, cloth) from signed distance fields and meshes them with marching cubes (numpy + scikit-image), decimated to a triangle budget. Fur markings are vertex colours (`paint`). The Goat is about 34k triangles for the head and 36k for the body; Godot adds LODs on import. |
+| `art/tools/generate_textures.py` | Plain Python (numpy + Pillow): tileable `fur_*` and `silk_*` albedo and normal maps in `assets/characters/textures/`. |
+| `scripts/rider_look.gd` | Script on each Blender rider's root. Replaces materials named `Fur` (fur texture × vertex colours, soft rim light), `Silk`, `SilkDark` and `Cape` (silk brocade) with shared triplanar materials, so the models need no UV unwrapping. |
 | `art/karts/kart_<theme>.blend` | One file per kart theme: an empty `Kart<Theme>` with children `Body` and `WheelFL/FR/RL/RR`. Blender +Y is the kart's forward. |
 | `assets/<folder>/models/<name>.glb` | Exports used by the game, one per top-level object, named in snake_case (`TreeBlossomA` becomes `tree_blossom_a.glb`, `KartDragon` becomes `kart_dragon.glb`). A `.blend` in `art/<folder>/` exports to `assets/<folder>/models/`. Don't edit these; re-export instead. |
 | `art/tools/export_glb.py` | Exports every top-level object (with its children) of the open `.blend`, moving each to the origin for export. |

@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/characters/models/goat_rider.glb" id="1_goat"]
+[ext_resource type="Script" path="res://scripts/rider_look.gd" id="2_look"]
 
 [node name="GoatRider" instance=ExtResource("1_goat")]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, -0.06, 0)
+script = ExtResource("2_look")

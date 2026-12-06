@@ -49,6 +49,7 @@ def export_objects(objs, out_dir):
             export_yup=True,
             export_normals=True,
             export_materials="EXPORT",
+            export_vertex_color="ACTIVE",
             export_extras=False,
             export_cameras=False,
             export_lights=False,

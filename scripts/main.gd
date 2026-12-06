@@ -94,6 +94,8 @@ func _ready() -> void:
 		perf = preload("res://scripts/perf_monitor.gd").new()
 		add_child(perf)
 	showroom = Showroom.new()
+	# dev: a close-up of the selected rider in the showroom (ZGR_CLOSEUP=1, or ?closeup in the web URL)
+	showroom.closeup = OS.has_environment("ZGR_CLOSEUP") or (OS.has_feature("web") and str(JavaScriptBridge.eval("location.search")).contains("closeup"))
 	add_child(showroom)
 	showroom.build(self)
 	showroom.selected.connect(hud.show_character)
