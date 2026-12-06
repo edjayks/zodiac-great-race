@@ -1,0 +1,39 @@
+# Publishes the exported web build in build/web/ to GitHub Pages.
+# It does not run Godot: export from the Godot editor, commit build/web/, and push.
+name: Deploy web build to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "build/web/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+      - name: Set up Pages
+        uses: actions/configure-pages@v5
+      - name: Upload build/web
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

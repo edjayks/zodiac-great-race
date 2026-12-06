@@ -19,7 +19,8 @@ assets/
   fx/                Particle effects
   environment/       Sky, light and fog settings
   fonts/             Lilita One + a Noto Sans SC subset (with OFL licences)
-docs/           The exported web build. GitHub Pages serves this folder.
+build/web/      The exported web build. A GitHub Actions workflow publishes it to GitHub Pages.
+.github/workflows/pages.yml   The Pages deploy workflow (uploads build/web/; does not run Godot).
 design/PRD.md   Product requirements: the source of truth for the game's design.
 ```
 
@@ -34,14 +35,14 @@ Controls: ← → or A/D steer, ↓ brake, Space item, P pause. On touch screens
 ## Rebuild the web version
 
 1. In Godot: **Editor ▸ Manage Export Templates ▸ Download and Install** (once).
-2. **Project ▸ Export ▸ Web ▸ Export Project**. The path is already set to `docs/index.html`, so it overwrites the old build. Keep **Export With Debug** unticked.
-3. Commit and push. GitHub Pages updates within a minute or two.
+2. **Project ▸ Export ▸ Web ▸ Export Project**. The path is already set to `build/web/index.html`, so it overwrites the old build. Keep **Export With Debug** unticked.
+3. Commit and push. The **Deploy web build to GitHub Pages** workflow runs automatically (see the repository's **Actions** tab) and the site updates within a minute or two.
 
-The `docs/.gdignore` file stops Godot from importing the build as game assets. `docs/.nojekyll` tells GitHub Pages to serve the files as they are.
+The `build/.gdignore` file stops Godot from importing the build as game assets. The workflow only runs when something in `build/web/` (or the workflow itself) changes, so pushing code changes alone doesn't redeploy. To redeploy by hand, open **Actions ▸ Deploy web build to GitHub Pages ▸ Run workflow**.
 
 ## Publish on GitHub Pages
 
-The engine file `docs/index.wasm` is about 40 MB. GitHub's website upload only accepts files up to 25 MB, so push with **GitHub Desktop** or the `git` command line, not the browser's "Upload files" page. (Files up to 100 MB are fine over git.)
+The engine file `build/web/index.wasm` is about 40 MB. GitHub's website upload only accepts files up to 25 MB, so push with **GitHub Desktop** or the `git` command line, not the browser's "Upload files" page. (Files up to 100 MB are fine over git.)
 
 With GitHub Desktop:
 
@@ -60,7 +61,7 @@ git remote add origin https://github.com/<your-username>/<repo-name>.git
 git push -u origin main
 ```
 
-Then turn on Pages: on github.com open the repository's **Settings ▸ Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, choose branch **main** and folder **/docs**, and click **Save**. The game appears at `https://<your-username>.github.io/<repo-name>/` after a minute or two.
+Then turn on Pages: on github.com open the repository's **Settings ▸ Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**. The next push that changes `build/web/` deploys the game, or run the workflow by hand from the **Actions** tab. The game appears at `https://<your-username>.github.io/<repo-name>/` once the run finishes.
 
 ## Test without playing
 

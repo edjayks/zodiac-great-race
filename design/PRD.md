@@ -32,7 +32,7 @@ A casual 3D kart racer set during Lunar New Year 2027, the Year of the Fire Goat
 - Godot **4.7.2**, **GL Compatibility** renderer (WebGL 2). No Forward+ or Mobile-renderer-only features (no SDFGI, no volumetric fog, no GPU particles; use CPUParticles3D).
 - Web export is **single-threaded** (`variant/thread_support=false`), so it runs on any static host without special server headers.
 - Engine download is about 40 MB (`index.wasm`, about 10 MB compressed). The game data (`index.pck`) is about 0.3 MB.
-- Hosting: GitHub Pages from the `/docs` folder of the `main` branch.
+- Hosting: GitHub Pages, deployed by the GitHub Actions workflow `.github/workflows/pages.yml`, which publishes `build/web/` on pushes to `main`.
 - UI scaling: `display/window/stretch` = `canvas_items` + `expand`, base size 640 × 640, so UI scales with the shorter side of the screen.
 
 ---
@@ -246,8 +246,8 @@ General rules:
 
 - **Run:** open `project.godot` in Godot 4.7.2 and press F5.
 - **Automated race:** `ZGR_AUTOPILOT=1 godot --headless --fixed-fps 60 --quit-after 6000` lets the AI drive the player's kart and prints `FINISH place=… time=…`. Use it after any change to physics, track or items.
-- **Web export:** Project ▸ Export ▸ Web (preset already points at `docs/index.html`, single-threaded, release). `docs/.gdignore` keeps the build out of the Godot import, and `docs/.nojekyll` keeps GitHub Pages from processing it.
-- **Deploy:** push to `main` with git or GitHub Desktop. The browser uploader can't take the 40 MB `index.wasm`. Pages is set to **main /docs**.
+- **Web export:** Project ▸ Export ▸ Web (preset already points at `build/web/index.html`, single-threaded, release). `build/.gdignore` keeps the build out of the Godot import.
+- **Deploy:** commit `build/web/` and push to `main` with git or GitHub Desktop (the browser uploader can't take the 40 MB `index.wasm`). Pages **Source** is set to **GitHub Actions**: the workflow uploads `build/web/` with `actions/upload-pages-artifact` and publishes it with `actions/deploy-pages`. It runs only when `build/web/` or the workflow changes; it can also be run by hand from the Actions tab.
 
 ---
 
