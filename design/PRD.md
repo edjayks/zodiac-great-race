@@ -210,7 +210,7 @@ Defined in `assets/tracks/river_crossing.tres` (`TrackData`).
 - **Start/finish:** a checkered line at sample 0 and the red **起点 START** gate.
 - **Couplet archways:** 5 red archways over the road at 5%, 31%, 53%, 69% and 90% of the lap (`TrackData.couplet_gates`; moved forward automatically if one would land on a bridge). Each shows a **spring couplet (新年对联)** in gold brush calligraphy: the upper line (上联) on the right board as you drive towards it, the lower line (下联) on the left board, and the banner (横批) across the top. Every race picks a fresh random set from the 68 couplets in `assets/text/couplets.json`, with no repeats within a race.
 - Scenery: lantern posts every 22 samples on both sides. 300 trees (blossom 34%, mandarin 21%, broad shade trees 45%, two model variants each) kept at least 7 m from the road edge and clear of the river. 260 roadside bushes (green 62%, flowering bougainvillea-style 38%) placed 4.4–16 m from the road edge. Also 26 distant hills and pagodas at up to 4 spots. Counts and mixes are in `TrackData` (`tree_count`, `bush_count`, `tree_mix`, `bush_mix`).
-- Lighting: a warm late-afternoon sun with 80 m shadows, a procedural sky, and light fog (`assets/environment/festival_day.tres`).
+- Lighting: a clear blue midday sky with soft clouds (`assets/environment/sky_clouds.gdshader`) and one fixed sun 38° up. The sky shader draws the sun disc where the DirectionalLight3D shines from, so the visible sun and the shadows agree. ACES tonemapping, moderate ambient light and a light blue haze keep it from looking washed out (`assets/environment/festival_day.tres`; sun settings in `main.gd` `_env()`).
 
 ---
 

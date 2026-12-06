@@ -182,9 +182,11 @@ func _env() -> void:
 	we.environment = load(Data.ENVIRONMENT)
 	add_child(we)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-52, -35, 0)
-	sun.light_color = Color("fff0d8")
-	sun.light_energy = 1.3
+	# The sun stays fixed for the whole race. The sky shader draws its disc where this light comes
+	# from, so the sun you see and the shadows always agree. 38 degrees up gives readable shadows.
+	sun.rotation_degrees = Vector3(-38, -32, 0)
+	sun.light_color = Color("fff3e0")
+	sun.light_energy = 1.05
 	sun.shadow_enabled = true
 	# Two shadow slices over 60 m: each shadow-casting object is drawn once per slice, so this
 	# roughly halves the shadow work compared with the default four slices over 80 m.

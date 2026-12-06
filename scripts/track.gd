@@ -258,7 +258,7 @@ func _river() -> void:
 func _road() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var asphalt := Color("5b5560")
+	var asphalt := Color("76727c")
 	for i in N:
 		var i2 := (i + 1) % N
 		var p := pts[i]
