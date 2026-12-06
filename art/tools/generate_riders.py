@@ -127,9 +127,8 @@ def coin(name, center, r, mats):
 
 # ---------- the Goat ----------
 #
-# Sculpted from signed distance fields (sdfkit): a real goat's head (long snout and jaw, brow
-# ridges, set-in eyes with horizontal pupils, nostrils, long drooping ears, beard) on a neck,
-# and a body with shoulders, chest and belly under a robe with cloth folds. Fur and silk get
+# Sculpted from signed distance fields (sdfkit): a cute, smiling goat's head (see the head
+# section) and a body with shoulders, chest and belly under a robe with cloth folds. Fur and silk get
 # their textures in Godot (scripts/rider_look.gd); the fur's markings are vertex colours.
 
 def lin(hexcol):
@@ -198,10 +197,14 @@ def rot_to(d, up=(0, 0, 1)):
 def goat():
     m = {
         "fur": mk.material("Fur", "f2ece0", 0.9),
-        "eye": mk.material("EyeAmber", "c8901e", 0.05),
-        "pupil": mk.material("Pupil", "0c0a09", 0.05),
+        "eye": mk.material("Eye", "3a2418", 0.08),
+        "pupil": mk.material("Pupil", "0c0806", 0.05),
+        "shine": mk.material("Shine", "ffffff", 0.2),
+        "nose": mk.material("Nose", "6e4248", 0.35),
+        "tongue": mk.material("Tongue", "ef7d8c", 0.4),
+        "brow": mk.material("Brow", "d9cdb8", 0.8),
         "hoof": mk.material("Hoof", "4a3c33", 0.45),
-        "horn": mk.material("Horn", "cdb489", 0.5),
+        "horn": mk.material("Horn", "b08a55", 0.5),
         "gold": mk.material("Gold", "e8b23a", 0.3, 0.85),
         "robe": mk.material("Silk", "c8102e", 0.42),
         "robe_dark": mk.material("SilkDark", "8c0c1e", 0.5),
@@ -212,151 +215,140 @@ def goat():
     body, head = [], []
 
     # ================= head =================
-    EYE_R = 0.041
-    eyes = {}
-    for s in (-1, 1):
-        c = Vector((s * 0.142, 0.03, 2.035))
-        d = Vector((s * 0.78, 0.58, 0.12)).normalized()
-        eyes[s] = (c, d)
-    head_parts = [
-        sdf.ellipsoid((0, -0.2, 2.0), (0.19, 0.23, 0.19)),            # cranium
-        sdf.ellipsoid((0, -0.05, 2.04), (0.16, 0.16, 0.14)),          # forehead
-        sdf.round_cone((0, -0.02, 1.99), (0, 0.29, 1.885), 0.115, 0.07),   # snout
-        sdf.ellipsoid((0, 0.305, 1.875), (0.072, 0.05, 0.058)),       # nose pad
-        sdf.round_cone((0, -0.08, 1.88), (0, 0.25, 1.805), 0.085, 0.05),   # lower jaw
-        sdf.ellipsoid((0, 0.03, 1.86), (0.08, 0.1, 0.06)),            # chin / jaw underside
-        sdf.round_cone((0, -0.2, 1.92), (0, -0.32, 1.58), 0.125, 0.165),  # neck
+    # Cute (chibi) proportions: a big round head with chubby cheeks, a short muzzle with an open
+    # smile, big glossy eyes with sparkles, rosy cheeks, floppy ears, a fluffy forelock and small
+    # curled horns.
+    HC, HR = (0.0, -0.2, 1.93), (0.37, 0.34, 0.33)
+    MC, MR = (0.0, 0.07, 1.8), (0.16, 0.13, 0.11)          # muzzle
+    MOUTH_C, MOUTH_R, MOUTH_TOP = (0.0, 0.19, 1.776), (0.105, 0.07, 0.05), 1.776
+    parts = [
+        sdf.ellipsoid(HC, HR),
+        sdf.ellipsoid(MC, MR),
+        sdf.ellipsoid((0, -0.26, 1.62), (0.16, 0.15, 0.1)),               # short neck
+        sdf.round_cone((0, 0.08, 1.71), (0, 0.1, 1.6), 0.045, 0.018),      # little beard
     ]
     for s in (-1, 1):
-        head_parts += [
-            sdf.ellipsoid((s * 0.11, -0.09, 1.93), (0.09, 0.12, 0.095)),          # cheek
-            sdf.ellipsoid((s * 0.11, 0.04, 2.09), (0.055, 0.05, 0.022)),          # brow ridge
-            sdf.ellipsoid((s * 0.06, 0.2, 1.93), (0.05, 0.1, 0.04)),              # snout side
-        ]
-    f = sdf.union(*head_parts[:1])
-    for g in head_parts[1:]:
-        f = sdf.blend(f, g, 0.045)
-    for s in (-1, 1):
-        c, d = eyes[s]
-        f = sdf.cut(f, sdf.sphere(tuple(c + d * 0.006), EYE_R + 0.008), 0.012)          # eye socket
-        f = sdf.cut(f, sdf.ellipsoid((s * 0.03, 0.352, 1.887), (0.011, 0.02, 0.008),
-                                     rot=Matrix.Rotation(s * 0.5, 3, "Z")), 0.006)   # nostril
-    f = sdf.cut(f, sdf.ellipsoid((0, 0.26, 1.826), (0.06, 0.07, 0.006)), 0.008)     # mouth line
-    # beard and ears are blended in last so they stay crisp
-    beard = sdf.displace(sdf.round_cone((0, 0.16, 1.79), (0, 0.13, 1.58), 0.035, 0.006),
-                         lambda P: 0.006 * sdf.value_noise(P, 60, 3))
-    f = sdf.blend(f, beard, 0.02)
+        parts.append(sdf.ellipsoid((s * 0.15, -0.07, 1.84), (0.18, 0.17, 0.15)))    # chubby cheeks
+    # a fluffy forelock peeking out under the crown
+    tuft = sdf.displace(sdf.union(sdf.sphere((0, 0.06, 2.2), 0.06), sdf.sphere((-0.06, 0.08, 2.17), 0.045),
+                                  sdf.sphere((0.06, 0.08, 2.17), 0.045), k=0.03),
+                        lambda P: 0.004 * sdf.value_noise(P, 30, 11))
+    parts.append(tuft)
+    f = parts[0]
+    for g in parts[1:]:
+        f = sdf.blend(f, g, 0.07)
+    # the smile: an open D-shaped mouth, and a little groove from the nose down to it
+    # a wide grin: the top edge curves up towards the corners
+    mouth = lambda P: np.maximum(sdf.ellipsoid(MOUTH_C, MOUTH_R)(P), P[:, 2] - (MOUTH_TOP + 2.2 * P[:, 0] ** 2))
+    f = sdf.cut(f, mouth, 0.012)
+    f = sdf.cut(f, sdf.round_cone((0, 0.2, 1.835), (0, 0.205, 1.785), 0.006, 0.006), 0.006)
     ears = {}
     for s in (-1, 1):
-        ec = (s * 0.25, -0.06, 1.93)
-        # flat side facing forward, drooping down and out like a real goat's ear
-        rot = Matrix.Rotation(s * -0.6, 3, "Y") @ Matrix.Rotation(s * 0.45, 3, "Z") @ Matrix.Rotation(1.2, 3, "X")
-        ear = sdf.cut(sdf.ellipsoid(ec, (0.14, 0.075, 0.036), rot),
-                      sdf.ellipsoid(tuple(Vector(ec) + rot @ Vector((0.02, 0.0, 0.034))), (0.1, 0.045, 0.014), rot), 0.008)
-        f = sdf.blend(f, ear, 0.03)
+        ec = (s * 0.4, -0.11, 1.88)
+        rot = Matrix.Rotation(s * -0.4, 3, "Y") @ Matrix.Rotation(s * 0.25, 3, "Z") @ Matrix.Rotation(1.25, 3, "X")
+        ear = sdf.cut(sdf.ellipsoid(ec, (0.16, 0.085, 0.04), rot),
+                      sdf.ellipsoid(tuple(Vector(ec) + rot @ Vector((0.02, 0.0, 0.035))), (0.12, 0.055, 0.016), rot), 0.01)
+        f = sdf.blend(f, ear, 0.04)
         ears[s] = (Vector(ec), rot)
     head_f = f
 
+    eyes = {s: (Vector(surf(HC, HR, (s * 0.36, 0.85, 0.14))), Vector(surf(HC, HR, (s * 0.36, 0.85, 0.14))) - Vector(HC))
+            for s in (-1, 1)}
+
     def fur_colors(P, N):
-        base = lin("efe8da")
-        C = np.tile(base, (len(P), 1))
-        # warm cream on the face and a slightly darker back of the neck
-        C *= (1.0 - 0.06 * np.clip((-P[:, 1] - 0.2) / 0.2, 0, 1))[:, None]
-        # nose pad and lips: soft grey-pink
-        dn = np.linalg.norm((P - np.array([0, 0.33, 1.87])) / np.array([1.0, 0.8, 1.0]), axis=1)
-        w = np.clip(1 - (dn - 0.04) / 0.04, 0, 1)[:, None]
-        C = C * (1 - w) + lin("9c7f7c") * w
-        dm = np.abs(P[:, 2] - 1.826) + np.abs(np.abs(P[:, 0]) - 0.0) * 0.2
-        w = (np.clip(1 - (dm - 0.006) / 0.012, 0, 1) * (P[:, 1] > 0.2))[:, None]
-        C = C * (1 - w) + lin("6e5552") * w
-        # dark rims around the eyes
+        C = np.tile(lin("f6f1e6"), (len(P), 1))
+        # muzzle a touch creamier
+        dm = np.linalg.norm((P - np.array(MC)) / np.array(MR), axis=1)
+        w = np.clip(1.25 - dm, 0, 1)[:, None] * 0.6
+        C = C * (1 - w) + lin("fff8ec") * w
+        # inside the mouth: dark rosy red
+        dmo = np.linalg.norm((P - np.array(MOUTH_C)) / (np.array(MOUTH_R) * 1.05), axis=1)
+        w = ((dmo < 1.0) & (P[:, 2] < MOUTH_TOP + 2.2 * P[:, 0] ** 2 + 0.004)).astype(np.float32)[:, None]
+        C = C * (1 - w) + lin("7a2630") * w
+        # rosy cheeks
         for s in (-1, 1):
-            c = np.array(eyes[s][0])
-            de = np.linalg.norm(P - c, axis=1)
-            w = np.clip(1 - (de - EYE_R - 0.006) / 0.014, 0, 1)[:, None]
-            C = C * (1 - w) + lin("5a4c44") * w
+            c = np.array(surf(HC, HR, (s * 0.62, 0.72, -0.32)))
+            d = np.linalg.norm(P - c, axis=1)
+            w = np.clip(1 - d / 0.085, 0, 1)[:, None] ** 1.5 * 0.85
+            C = C * (1 - w) + lin("f59aa6") * w
         # pink inside the ears
         for s in (-1, 1):
             ec, rot = ears[s]
             loc = (P - np.array(ec)) @ np.array(rot)
-            inner = (np.abs(loc[:, 0]) < 0.12) & (loc[:, 2] > 0.004) & (np.abs(loc[:, 1]) < 0.05) & (np.linalg.norm(loc, axis=1) < 0.15)
             nloc = N @ np.array(rot)
-            w = (inner & (nloc[:, 2] > 0.2)).astype(np.float32)[:, None] * 0.85
-            C = C * (1 - w) + lin("e6a3a0") * w
-        # a little mottling so it doesn't look flat
-        C *= (1.0 + 0.035 * sdf.value_noise(P, 25, 7))[:, None]
+            inner = (np.linalg.norm(loc / np.array([0.13, 0.065, 1.0]), axis=1) < 1.0) & (loc[:, 2] > 0.004) & (nloc[:, 2] > 0.2)
+            w = inner.astype(np.float32)[:, None] * 0.9
+            C = C * (1 - w) + lin("f5aab0") * w
+        C *= (1.0 + 0.025 * sdf.value_noise(P, 25, 7))[:, None]
         return C
 
-    skull = sdf.to_mesh("Skull", head_f, (-0.45, -0.5, 1.45), (0.45, 0.42, 2.25), 0.004, m["fur"], target_tris=26000)
+    skull = sdf.to_mesh("Skull", head_f, (-0.62, -0.6, 1.45), (0.62, 0.32, 2.32), 0.004, m["fur"], target_tris=26000)
     sdf.paint(skull, fur_colors)
     head.append(skull)
 
-    # eyes: amber eyeballs with horizontal pupils, set into the sockets
-    for s in (-1, 1):
-        c, d = eyes[s]
-        head.append(ell("Eye%d" % s, tuple(c), (EYE_R, EYE_R, EYE_R), m["eye"]))
-        R = rot_to(d)
-        pc = c + d * (EYE_R - 0.003)
-        head.append(ell("Pupil%d" % s, tuple(pc), (0.021, 0.004, 0.009), m["pupil"], rot=R @ Matrix.Rotation(math.pi / 2, 3, "X") @ Matrix.Rotation(0, 3, "Z"), subdiv=2))
-        # upper eyelid: a fur shell over the top third of the eye, and a tiny catchlight
-        lid = ell("Lid%d" % s, tuple(c + Vector((0, 0, 0.004))), (EYE_R * 1.12, EYE_R * 1.12, EYE_R * 1.12), m["fur"],
-                  rot=rot_to(d))
-        lid_bm = bmesh.new()
-        lid_bm.from_mesh(lid.data)
-        bmesh.ops.delete(lid_bm, geom=[v for v in lid_bm.verts if (v.co - c).dot(Vector((0, 0, 1))) < EYE_R * 0.38], context="VERTS")
-        lid_bm.to_mesh(lid.data)
-        lid_bm.free()
-        head.append(lid)
-        head.append(ell("Glint%d" % s, tuple(c + d * EYE_R * 0.97 + Vector((0, 0, EYE_R * 0.32))), (0.006, 0.006, 0.006), m["pearl"], subdiv=1))
+    # nose and tongue
+    head.append(ell("Nose", tuple(surf(MC, MR, (0, 0.8, 0.6)) + Vector((0, -0.006, 0))), (0.045, 0.026, 0.03), m["nose"]))
+    head.append(ell("Tongue", (0, 0.16, 1.742), (0.055, 0.05, 0.02), m["tongue"]))
 
-    # ram horns: ridged spirals from the crown of the head, coiling behind the ears
+    # big glossy eyes with two sparkles
     for s in (-1, 1):
-        cen = Vector((0, -0.33, 2.08))
-        base = Vector((0, -0.1, 2.17))
+        c, n = eyes[s]
+        R = rot_to(n)
+        e = c - n.normalized() * 0.012
+        head.append(ell("Eye%d" % s, tuple(e), (0.062, 0.03, 0.078), m["eye"], rot=R))
+        head.append(ell("Pupil%d" % s, tuple(e + R @ Vector((0.0, 0.012, -0.006))), (0.04, 0.024, 0.05), m["pupil"], rot=R))
+        head.append(ell("Shine%d" % s, tuple(e + R @ Vector((-s * 0.02, 0.027, 0.028))), (0.019, 0.008, 0.022), m["shine"], rot=R, subdiv=2))
+        head.append(ell("Shine2%d" % s, tuple(e + R @ Vector((s * 0.022, 0.026, -0.03))), (0.009, 0.006, 0.009), m["shine"], rot=R, subdiv=2))
+
+
+    # small curled ram horns: ridged spirals from the top of the head, coiling above the ears
+    for s in (-1, 1):
+        cen = Vector((0, -0.3, 2.1))
+        base = Vector((0, -0.14, 2.22))
         r0 = (base - cen).length
         a0 = math.atan2(base.z - cen.z, base.y - cen.y)
         pts, rads = [], []
-        n = 70
+        n = 60
         for i in range(n):
             t = i / (n - 1)
-            a = a0 + t * math.radians(320)
-            r = r0 * (1 - 0.55 * t)
-            x = s * (0.085 + 0.27 * (1 - (1 - min(1.0, t * 1.5)) ** 2))
+            a = a0 + t * math.radians(330)
+            r = r0 * (1 - 0.6 * t)
+            x = s * (0.15 + 0.3 * (1 - (1 - min(1.0, t * 1.4)) ** 2))
             pts.append(Vector((x, cen.y + math.cos(a) * r, cen.z + math.sin(a) * r)))
-            ridge = 1 + 0.07 * max(0.0, math.sin(t * 95)) ** 2
-            rads.append((0.07 * (1 - t) + 0.016 * t) * ridge)
+            ridge = 1 + 0.06 * max(0.0, math.sin(t * 80)) ** 2
+            rads.append((0.075 * (1 - t) + 0.028 * t) * ridge)
         head.append(smooth(mk.tube("Horn%d" % s, pts, rads, 16, m["horn"])))
-        for i in (8, 20):
+        for i in (7, 18):
             tg = (pts[i + 1] - pts[i - 1]).normalized()
             head.append(smooth(mk.tube("HornRing%d_%d" % (s, i), [pts[i] - tg * 0.018, pts[i] + tg * 0.018],
                                        [rads[i] * 1.22] * 2, 16, m["gold"])))
         tip = pts[-1] + (pts[-1] - pts[-2]).normalized() * 0.02
-        head.append(mk.sphere("HornCap%d" % s, tuple(tip), 0.026, m["gold"], subdiv=2))
-        head.append(smooth(mk.tube("Tassel%d" % s, [tip, tip + Vector((0, 0, -0.05)), tip + Vector((0, 0, -0.14))],
-                                   [0.01, 0.026, 0.04], 10, m["robe"])))
+        head.append(mk.sphere("HornCap%d" % s, tuple(tip), 0.03, m["gold"], subdiv=2))
+        head.append(smooth(mk.tube("Tassel%d" % s, [tip, tip + Vector((0, 0, -0.05)), tip + Vector((0, 0, -0.15))],
+                                   [0.012, 0.028, 0.042], 10, m["robe"])))
 
-    # a gold crown (金冠) on the forehead between the horns: jewelled petals and a red pearl
-    top = Vector(sdf.surface_along(head_f, (0, -0.04, 2.0), (0, 0.25, 1)))
-    cz = top.z - 0.03
+    # a gold crown (金冠) with jewelled petals, a red pearl, and pearl strings (步摇)
+    top = Vector(surf(HC, HR, (0, -0.05, 1)))
+    cz = top.z - 0.04
     cy = top.y
-    head.append(lathe("CrownBand", [(0.075, cz), (0.085, cz + 0.04), (0.095, cz + 0.08), (0.085, cz + 0.088)],
-                      m["gold"], (0, cy), segs=32))
+    head.append(lathe("CrownBand", [(0.1, cz), (0.112, cz + 0.05), (0.125, cz + 0.1), (0.112, cz + 0.11)],
+                      m["gold"], (0, cy), segs=36))
     for k in range(7):
         a = (k - 3) / 7 * math.pi * 1.3
-        p = Vector((math.sin(a) * 0.09, cy + math.cos(a) * 0.09, cz + 0.13))
+        p = Vector((math.sin(a) * 0.118, cy + math.cos(a) * 0.118, cz + 0.16))
         rot = Matrix.Rotation(-a, 3, "Z")
         big = k % 2 == 1 or k == 3
-        sz = (0.04, 0.012, 0.075) if big else (0.03, 0.011, 0.055)
+        sz = (0.05, 0.014, 0.09) if big else (0.038, 0.013, 0.066)
         head.append(ell("Petal%d" % k, tuple(p), sz, m["gold"], rot=rot, subdiv=2))
-        head.append(ell("Gem%d" % k, tuple(p + rot @ Vector((0, 0.012, 0.012))), (0.016, 0.008, 0.02),
+        head.append(ell("Gem%d" % k, tuple(p + rot @ Vector((0, 0.014, 0.014))), (0.02, 0.009, 0.024),
                         m["robe"] if k != 3 else m["jade"], rot=rot, subdiv=2))
-    head.append(mk.cylinder("CrownStem", (0, cy, cz + 0.15), 0.02, 0.014, 0.1, m["gold"], segments=12))
-    head.append(ell("CrownPearl", (0, cy, cz + 0.24), (0.048, 0.048, 0.052), m["robe"]))
-    head.append(ell("CrownTip", (0, cy, cz + 0.3), (0.017, 0.017, 0.02), m["gold"], subdiv=2))
-    for s in (-1, 1):   # pearl strings (步摇) hanging from the crown band
+    head.append(mk.cylinder("CrownStem", (0, cy, cz + 0.18), 0.024, 0.016, 0.12, m["gold"], segments=12))
+    head.append(ell("CrownPearl", (0, cy, cz + 0.29), (0.058, 0.058, 0.062), m["robe"]))
+    head.append(ell("CrownTip", (0, cy, cz + 0.36), (0.02, 0.02, 0.024), m["gold"], subdiv=2))
+    for s in (-1, 1):
         for j in range(4):
-            head.append(mk.sphere("Bead%d_%d" % (s, j), (s * 0.1, cy - 0.01, cz + 0.02 - j * 0.04),
-                                  0.014 if j < 3 else 0.022, m["pearl"] if j < 3 else m["robe"], subdiv=1))
+            head.append(mk.sphere("Bead%d_%d" % (s, j), (s * 0.13, cy - 0.01, cz + 0.03 - j * 0.045),
+                                  0.016 if j < 3 else 0.025, m["pearl"] if j < 3 else m["robe"], subdiv=1))
 
     # ================= body =================
     BC = (0.0, -0.35)

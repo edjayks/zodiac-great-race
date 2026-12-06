@@ -7,7 +7,7 @@ shader_type sky;
 group_uniforms Sky;
 uniform vec3 zenith_color : source_color = vec3(0.13, 0.36, 0.78);
 uniform vec3 horizon_color : source_color = vec3(0.62, 0.79, 0.96);
-uniform vec3 ground_color : source_color = vec3(0.30, 0.42, 0.28);
+uniform vec3 ground_color : source_color = vec3(0.40, 0.36, 0.31);
 uniform float gradient_curve : hint_range(0.2, 2.0) = 0.55;
 
 group_uniforms Clouds;
