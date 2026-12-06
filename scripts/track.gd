@@ -459,3 +459,32 @@ func _couplet_gates() -> void:
 			if guard > 40:
 				break
 		gates.append(_place(Data.scene("couplet_gate"), _v3(pts[i], 0.0), -ang[i] - PI / 2))
+
+
+## Draws one small copy of every scattered prop (as a MultiMesh, with shadows) at `at`, for
+## main._warm_up(). The browser prepares each material's normal and shadow drawing the first time
+## it is needed; without this, a tree type first coming into shadow range mid-race causes a hitch.
+func warm_up_props(at: Vector3, right: Vector3) -> Node3D:
+	var root := Node3D.new()
+	add_child(root)
+	var k := 0
+	for key in Data.SCENES:
+		if not (key.begins_with("tree") or key.begins_with("bush") or key in ["hill", "lantern_post", "bridge_post", "bridge_rail"]):
+			continue
+		var proto := Data.scene(key).instantiate()
+		var parts: Array = []
+		_collect(proto, Transform3D.IDENTITY, parts)
+		var xf := Transform3D(Basis.from_scale(Vector3.ONE * 0.25), at + right * (k % 7 - 3) * 0.9 + Vector3.UP * (k / 7) * 0.9)
+		for part in parts:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = part[0].mesh
+			mm.instance_count = 1
+			mm.set_instance_transform(0, xf * part[1])
+			var inst := MultiMeshInstance3D.new()
+			inst.multimesh = mm
+			inst.material_override = part[0].material_override
+			root.add_child(inst)
+		proto.free()
+		k += 1
+	return root

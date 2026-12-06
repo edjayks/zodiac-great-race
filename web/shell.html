@@ -172,7 +172,7 @@ const engine = new Engine(GODOT_CONFIG);
 		displayFailureNotice('Sorry, this browser is missing features the game needs:\n' + missing.join('\n') + '\nPlease try an up-to-date Chrome, Safari, Edge or Firefox.');
 	} else {
 		setStatusMode('progress');
-		engine.startGame({
+		freshPack().then((override) => engine.startGame(Object.assign(override, {
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					const pct = Math.min(100, Math.round((current / total) * 100));
@@ -183,9 +183,29 @@ const engine = new Engine(GODOT_CONFIG);
 					statusBar.classList.add('indeterminate');
 				}
 			},
-		}).then(() => {
+		}))).then(() => {
 			setStatusMode('hidden');
 		}, displayFailureNotice);
+	}
+
+	// GitHub Pages lets browsers reuse files for 10 minutes, so after a new deploy a returning
+	// player could get the old game data from their cache. Ask the server for the pack's current
+	// version (a tiny HEAD request that skips the cache) and load it under a versioned name, so a
+	// changed file is always downloaded fresh and an unchanged one still comes from the cache.
+	function freshPack() {
+		const base = GODOT_CONFIG['mainPack'] || (GODOT_CONFIG['executable'] + '.pck');
+		return fetch(base, { method: 'HEAD', cache: 'no-store' }).then((r) => {
+			const tag = (r.headers.get('etag') || r.headers.get('last-modified') || '').replace(/[^a-zA-Z0-9]/g, '');
+			if (!r.ok || !tag) {
+				return {};
+			}
+			const name = base + '?v=' + tag.slice(-16);
+			const sizes = Object.assign({}, GODOT_CONFIG['fileSizes'] || {});
+			if (sizes[base]) {
+				sizes[name] = sizes[base];
+			}
+			return { 'mainPack': name, 'fileSizes': sizes };
+		}).catch(() => ({}));
 	}
 }());
 		</script>

@@ -118,10 +118,12 @@ func _warm_up() -> void:
 		kart.get_node(nm).visible = true
 	for nm in ["FxBoost", "FxSplash", "FxDust"]:
 		kart.get_node(nm).emitting = true
+	var props := track.warm_up_props(at + basis.z * 2.0, basis.x)
 	hud.prewarm_text(greetings)
 	for _i in 4:
 		await get_tree().process_frame
 	root.queue_free()
+	props.queue_free()
 	hud.end_prewarm()
 
 

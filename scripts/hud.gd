@@ -661,8 +661,13 @@ func prewarm_text(greetings: Array) -> void:
 		py += g.get("py", "") + " "
 		en += g.get("en", "") + " "
 	var latin := "0123456789 stndrdthLap/·:.racing… Huat!ah You won Final lap Raft boost Goat ×2"
+	var names := ""
+	for c in main.characters:
+		names += c.display_name + " " + c.chinese + " "
 	var jobs := [[greet_zh.label_settings, zh], [greet_py.label_settings, py], [greet_en.label_settings, en],
-		[big_l.label_settings, latin], [place_l.label_settings, latin], [toast_l.label_settings, en + latin]]
+		[big_l.label_settings, latin], [place_l.label_settings, latin], [toast_l.label_settings, en + latin],
+		[res_title.label_settings, latin + "place, on the podium! You finished won"],
+		[_ls(20), names + latin + " (you) best new"], [_ls(22, true, GOLD), "12345678"]]
 	for j in jobs:
 		var l := Label.new()
 		l.label_settings = j[0]
