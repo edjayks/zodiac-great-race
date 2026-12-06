@@ -19,7 +19,11 @@ const CHARACTERS := [
 ]
 ## The featured character: always in the race, and the default pick.
 const FEATURED := "goat"
-const TRACK := "res://assets/tracks/river_crossing.tres"
+## Tracks in the order shown on the track select screen. The first is the default for new players.
+const TRACKS := [
+	"res://assets/tracks/lantern_oval.tres",
+	"res://assets/tracks/river_crossing.tres",
+]
 
 ## Kart looks the player can pick (menu order). Add one by creating assets/karts/<id>/ with
 ## <id>.tres (KartTheme) and kart_<id>.tscn, and listing the .tres here.
@@ -52,6 +56,7 @@ const SCENES := {
 	"bridge_rail": "res://assets/props/bridge_rail.tscn",
 	"hill": "res://assets/props/hill.tscn",
 	"couplet_gate": "res://assets/props/couplet_gate.tscn",
+	"grandstand": "res://assets/props/grandstand.tscn",
 }
 const ENVIRONMENT := "res://assets/environment/festival_day.tres"
 ## Text content. Any Chinese character added here must also be in the font subsets (see tools/subset_fonts.py).
@@ -88,6 +93,13 @@ static func load_json_list(path: String, key: String) -> Array:
 		return d[key]
 	push_error("Bad JSON in " + path)
 	return []
+
+
+static func load_tracks() -> Array:
+	var out: Array = []
+	for p in TRACKS:
+		out.append(load(p))
+	return out
 
 
 static func load_kart_themes() -> Array:

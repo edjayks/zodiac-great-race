@@ -28,7 +28,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CJK = re.compile(r"[　-鿿＀-￯]")
-LATIN = "U+0020-007E,U+00B7,U+00D7,U+2022,U+2026,U+2190-2193,U+25B6,U+25C0,U+0100-017F,U+01CD-01DC,U+0300-0304"
+LATIN = "U+0020-007E,U+00B7,U+00D7,U+2022,U+2026,U+2190-2193,U+2605-2606,U+25B6,U+25C0,U+0100-017F,U+01CD-01DC,U+0300-0304"
 
 
 def collect() -> str:

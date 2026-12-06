@@ -1,0 +1,192 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/MaShanZheng-Sub.ttf" id="1_font"]
+
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.70, 0.07, 0.12, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="cream"]
+albedo_color = Color(0.96, 0.94, 0.90, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(0.91, 0.70, 0.23, 1)
+metallic = 0.8
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="roof"]
+albedo_color = Color(0.12, 0.29, 0.28, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.29, 0.10, 0.06, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="lamp"]
+albedo_color = Color(0.88, 0.09, 0.12, 1)
+emission_enabled = true
+emission = Color(0.88, 0.09, 0.12, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="BoxMesh" id="box_tier0"]
+size = Vector3(46, 0.7, 2.2)
+
+[sub_resource type="BoxMesh" id="box_tier1"]
+size = Vector3(46, 0.7, 2.2)
+
+[sub_resource type="BoxMesh" id="box_tier2"]
+size = Vector3(46, 0.7, 2.2)
+
+[sub_resource type="BoxMesh" id="box_tier3"]
+size = Vector3(46, 0.7, 2.2)
+
+[sub_resource type="BoxMesh" id="box_tier4"]
+size = Vector3(46, 0.7, 2.2)
+
+[sub_resource type="BoxMesh" id="box_front"]
+size = Vector3(46.4, 1.2, 0.3)
+
+[sub_resource type="BoxMesh" id="box_back"]
+size = Vector3(46, 6.4, 0.3)
+
+[sub_resource type="BoxMesh" id="box_roof"]
+size = Vector3(49, 0.3, 12.5)
+
+[sub_resource type="BoxMesh" id="box_rooftrim"]
+size = Vector3(49.2, 0.35, 0.3)
+
+[sub_resource type="CylinderMesh" id="post"]
+top_radius = 0.22
+bottom_radius = 0.26
+height = 6.4
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="lampm"]
+radius = 0.38
+height = 0.76
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxMesh" id="box_sign"]
+size = Vector3(14, 1.6, 0.25)
+
+[sub_resource type="BoxMesh" id="box_signf"]
+size = Vector3(14.5, 2.0, 0.2)
+
+[node name="Grandstand" type="Node3D"]
+
+[node name="Tier1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, 0, 0.35, 0.0)
+mesh = SubResource("box_tier0")
+material_override = SubResource("red")
+
+[node name="Tier2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, 0, 1.0499999999999998, -2.0)
+mesh = SubResource("box_tier1")
+material_override = SubResource("cream")
+
+[node name="Tier3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, 0, 1.75, -4.0)
+mesh = SubResource("box_tier2")
+material_override = SubResource("red")
+
+[node name="Tier4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, 0, 2.4499999999999997, -6.0)
+mesh = SubResource("box_tier3")
+material_override = SubResource("cream")
+
+[node name="Tier5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, 0, 3.15, -8.0)
+mesh = SubResource("box_tier4")
+material_override = SubResource("red")
+
+[node name="FrontWall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, 0, 0.6, 1.25)
+mesh = SubResource("box_front")
+material_override = SubResource("gold")
+
+[node name="BackWall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, 0, 3.2, -9.3)
+mesh = SubResource("box_back")
+material_override = SubResource("red")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, 0, 6.55, -3.6)
+mesh = SubResource("box_roof")
+material_override = SubResource("roof")
+
+[node name="RoofTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, 0, 6.55, 2.65)
+mesh = SubResource("box_rooftrim")
+material_override = SubResource("gold")
+
+[node name="Post1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, -22, 3.2, 1.9)
+mesh = SubResource("post")
+material_override = SubResource("wood")
+
+[node name="Post2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, -7.3, 3.2, 1.9)
+mesh = SubResource("post")
+material_override = SubResource("wood")
+
+[node name="Post3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, 7.3, 3.2, 1.9)
+mesh = SubResource("post")
+material_override = SubResource("wood")
+
+[node name="Post4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, 22, 3.2, 1.9)
+mesh = SubResource("post")
+material_override = SubResource("wood")
+
+[node name="Lantern1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.15, 0, 0, 0, 1, -18, 5.6, 2.2)
+mesh = SubResource("lampm")
+material_override = SubResource("lamp")
+
+[node name="Lantern2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.15, 0, 0, 0, 1, -10.8, 5.6, 2.2)
+mesh = SubResource("lampm")
+material_override = SubResource("lamp")
+
+[node name="Lantern3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.15, 0, 0, 0, 1, -3.6, 5.6, 2.2)
+mesh = SubResource("lampm")
+material_override = SubResource("lamp")
+
+[node name="Lantern4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.15, 0, 0, 0, 1, 3.6, 5.6, 2.2)
+mesh = SubResource("lampm")
+material_override = SubResource("lamp")
+
+[node name="Lantern5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.15, 0, 0, 0, 1, 10.8, 5.6, 2.2)
+mesh = SubResource("lampm")
+material_override = SubResource("lamp")
+
+[node name="Lantern6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.15, 0, 0, 0, 1, 18, 5.6, 2.2)
+mesh = SubResource("lampm")
+material_override = SubResource("lamp")
+
+[node name="Sign" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, 0, 7.6, 2.4)
+mesh = SubResource("box_sign")
+material_override = SubResource("red")
+
+[node name="SignFrame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1, 0, 7.6, 2.3)
+mesh = SubResource("box_signf")
+material_override = SubResource("gold")
+
+[node name="SignText" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, 2.53)
+pixel_size = 0.012
+double_sided = false
+modulate = Color(0.96, 0.76, 0.27, 1)
+outline_size = 0
+font = ExtResource("1_font")
+font_size = 110
+text = "恭喜发财"

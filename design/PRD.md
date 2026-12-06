@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Playable prototype (v0.7, single player, 1 track) |
+| Status | Playable prototype (v0.8, single player, 2 tracks) |
 | Engine | Godot 4.7.2, Compatibility renderer, Web (HTML5) export |
 | Target release | Soft launch 18–22 Jan 2027 · Lunar New Year 6 Feb 2027 · Chap Goh Mei finale 20 Feb 2027 |
 | Last updated | 6 Dec 2026 |
@@ -186,7 +186,21 @@ Stat totals range from 12 to 14. The Goat's balanced stats plus its Raft special
 
 ---
 
-## 6. Track: River Crossing
+## 6. Tracks
+
+Tracks are listed in `Data.TRACKS` (track select order; the first is the default for new players). Each is a `TrackData` resource in `assets/tracks/`. The player's choice is saved in `user://settings.cfg` (`[player] track`). A track is built when a race starts, and only rebuilt when the player picks a different one.
+
+### 6.0 Lantern Festival Oval (元宵环道) · Easy ★☆☆
+
+Defined in `assets/tracks/lantern_oval.tres`. Made for beginners learning the controls.
+
+- A stadium oval: two 180 m straights joined by two constant 50 m-radius turns, about 674 m a lap, 3 laps. Flat, with no river (`has_river = false`).
+- Extra-wide road: half-width 13 m (River Crossing has 10 m). Item boxes sit 6 m apart across the road.
+- Item boxes at 14%, 50% and 86% of the lap; boost pads at 4% and 47% (on the straights); couplet archways at 9%, 42%, 62% and 95%.
+- Four grandstands (`assets/props/grandstand.tscn`: five red and cream tiers, roof, lanterns, a 恭喜发财 banner) along the outside of both straights. Scenery keeps clear of them.
+- A pagoda in the infield, 220 trees and 200 bushes, lantern posts and hills as on River Crossing.
+
+### 6.1 River Crossing (渡河赛道) · Medium ★★☆
 
 Defined in `assets/tracks/river_crossing.tres` (`TrackData`).
 
@@ -206,6 +220,7 @@ Defined in `assets/tracks/river_crossing.tres` (`TrackData`).
 |---|---|
 | **Loading (web)** | Custom HTML page (`web/shell.html`) in place of Godot's splash. Deep red background, two swaying lanterns, the "Zodiac Great Race" title (Lilita One from Google Fonts, falling back to a system font offline), "Goat Edition · 羊年大吉 2027", a gold progress bar with a percentage, then "Starting engines…". It fades out once the game starts. The Godot boot splash image is turned off (`application/boot_splash/show_image=false`), so the in-game boot shows only the deep red background. |
 | **Character select (menu)** | A full-screen 3D **showroom** (`scripts/showroom.gd`), built far from the track at x = −700. All 12 animals sit on their chariots (in the player's chosen kart theme and their own colour) on podiums 7.5 m apart (`assets/props/showroom_podium.tscn`: red base, gold rim, gold moon gate, a backdrop disc in a dark shade of the animal's colour, two lanterns). The camera glides along the row. The selected animal turns slowly on its turntable and bobs gently; the others face the camera at an angle. **Browse** by dragging or swiping anywhere outside the buttons (snaps to the nearest animal, with a flick carrying further), the ◀ ▶ buttons, a horizontal trackpad swipe or mouse wheel, or the ← → / A D keys. The overlay shows: the logo (top left); a **How to play** button (top right) opening a panel with the controls, 福 boxes, Goat Raft, surfaces and the item list; the animal's name and Chinese character (brush font), its zodiac **personality** (`CharacterData.personality`), its zodiac years (e.g. "Year of the Goat: 2003 · 2015 · 2027"), and page dots; a **stats card** (Speed, Accel, Handling, Weight bars and any special); the **Kart** theme picker ("looks only"); and a big **RACE!** button (Enter also starts). Landscape: name block top centre, stats bottom left, kart picker and RACE! bottom right. Portrait: the animal in the top half, then name, stats, kart picker and RACE! stacked below. Nothing races behind the menu (the race simulation pauses in MENU). |
+| **Track select** | Opens when RACE! is pressed (or Enter). One card per track with a map preview (with the river where there is one), the name and Chinese name, difficulty stars, lap length and laps, and a short description. Tap a card to choose it, then **GO!** (or Enter); **Back** returns to the character select. Portrait stacks the cards. |
 | **Race HUD** | Top left: place ("1st") with "/8" and "Lap n/3 · m:ss.ss". Top right: minimap (river, track, racer dots, player in gold) and pause button. Bottom left: steering bar (touch only). Bottom right: Raft meter and item slot. Bottom centre: keyboard hints (non-touch only). Toasts appear top centre; countdown and finish text appear large in the centre, and New Year greetings pop up in the upper middle. On a touch device held in portrait, a "Turn your phone sideways" hint shows. |
 | **Results** | Shown 1.4 s after the player finishes and refreshed every 0.4 s. Title: "Huat ah! You won!", "2nd place, on the podium!" or "You finished 5th". Then the time, best time and new-best flag, then the table of all racers (unfinished show "racing…"). Buttons: **Race again** and **Change racer**. |
 | **Pause** | Resume, Quit to menu. |
@@ -258,7 +273,8 @@ General rules:
 | `assets/fx/burst.tscn` | A one-shot CPUParticles3D root whose mesh material uses vertex colour, so the code can tint it with `color`. |
 | `assets/props/*.tscn` | Props drawn with `scatter()` (trees, bushes, lantern post, bridge post and rail, hill) must contain **only MeshInstance3D nodes** (any nesting, including inside an instanced `.glb`). No scripts, lights or particles, because `scatter()` turns each mesh into a MultiMesh. Materials can be per-surface (from a `.glb`) or `material_override`. `start_gate.tscn`, `pagoda.tscn` and `couplet_gate.tscn` are instanced, so they may contain anything. The start gate spans X with the road running along Z. |
 | Tree and bush variants | One scene per variant: `<kind>_a.tscn`, `<kind>_b.tscn` (or just `<kind>.tscn` when there's only one), each wrapping `assets/props/models/<same name>.glb`. A kind listed in `TrackData.tree_mix` or `bush_mix` automatically uses all of its variants registered in `Data.SCENES`. |
-| `assets/tracks/*.tres` | `TrackData`. Sample 0 is the start line, and racers drive towards control point 1. |
+| `assets/tracks/*.tres` | `TrackData`: name, chinese, difficulty (1–3), description, control points, road half-width, laps, river settings (`has_river`), item box rows/lanes, boost pads, couplet gates, scenery counts and mixes, pagoda spots, grandstands (x, z, facing in degrees). Sample 0 is the start line, and racers drive towards control point 1. The start gate and couplet gates adapt to the road width (the start gate stretches its frame but not its text; `couplet_gate.gd fit()` moves its posts). |
+| `assets/props/grandstand.tscn` | Instanced. Front faces local +Z (towards the road); 46 m wide, about 10 m deep. |
 | `assets/props/couplet_gate.tscn` | Instanced (not scattered). Must keep Label3D nodes `UpperText`, `LowerText`, `BannerText` and the `couplet_gate.gd` script. Built for a 10 m road half-width (posts at ±12.2 m). Text faces +Z, the side racers approach from. |
 | `assets/text/greetings.json` | `{"greetings": [{"zh", "py", "en"}, …]}`: Chinese, pinyin with tone marks, English meaning. |
 | `assets/text/couplets.json` | `{"couplets": [{"upper", "lower", "banner"}, …]}`. Upper and lower must be the same length (4–9 characters). The banner is 4 characters. By convention the upper line ends on a falling tone (仄) and the lower line on a level tone (平). |
@@ -269,7 +285,7 @@ General rules:
 - **Item:** add an id to `Data.ITEMS` and `Data.INFO`, a weight in `main.gd roll_item()`, the effect in `use_item()`, AI rules in `_ai_use()`, a HUD icon in `hud.gd ItemSlot._draw()`, and a scene in `assets/items/` registered in `Data.SCENES` if it appears in the world.
 - **Prop:** create the scene under `assets/props/` following 8.3, register it in `Data.SCENES`, and place or scatter it from `track.gd`.
 - **Kart theme:** model it in Blender as `art/karts/kart_<id>.blend` (an empty `Kart<Id>` with `Body` and four `Wheel*` children; copy an existing file), export it, then create `assets/karts/<id>/kart_<id>.tscn` (copy an existing theme scene and swap the model) and `assets/karts/<id>/<id>.tres`, and add the `.tres` to `Data.KART_THEMES`. Add its Chinese name's characters to the fonts.
-- **Track:** create a new `TrackData` `.tres`. For now, switch `Data.TRACK` to it; track selection is in the backlog.
+- **Track:** create a `TrackData` `.tres` in `assets/tracks/` (copy `lantern_oval.tres`), set its control points and settings, and add it to `Data.TRACKS`. It appears on the track select screen automatically. Add the characters of its Chinese name to the fonts. Test it with `ZGR_TRACK=<index> ZGR_AUTOPILOT=1 godot --headless --fixed-fps 60 --quit-after 6000`.
 - **Greetings and couplets:** edit `assets/text/greetings.json` or `assets/text/couplets.json`, then rebuild the fonts (next point). JSON files are exported because the Web preset's include filter is `assets/text/*.json`.
 - **Chinese text:** both Chinese fonts are subsets. Any new Chinese character (in scripts, scenes, resources or the JSON text files) must be added to them, or it renders as a box on the web. Run `python3 tools/subset_fonts.py --noto <NotoSansCJK-Bold.ttc> --mashan <MaShanZheng-Regular.ttf>`. It scans the project for every Chinese character and rebuilds both subsets; its header says where to download the full fonts. About 340 characters are used today.
 
@@ -305,7 +321,7 @@ To change a model: open the `.blend` in Blender, edit, save, run `art/tools/expo
 
 - **Run:** open `project.godot` in Godot 4.7.2 and press F5.
 - **Automated race:** `ZGR_AUTOPILOT=1 godot --headless --fixed-fps 60 --quit-after 6000` lets the AI drive the player's kart and prints `FINISH place=… time=…`. Use it after any change to physics, track or items. On the web, adding `?autopilot` to the URL does the same, which helps when checking visuals in a browser.
-- **Performance monitor:** add `?perf` to the web URL (or set `ZGR_PERF=1`) to show FPS, frame time, draw calls, triangles and a frame-time graph. Every frame slower than 34 ms is logged to the browser console with the game events in it (`burst`, `greeting`, `item:<type>`, `hit`, `lap`, `go`, `finish`), which points at the cause. Combine both: `?perf&autopilot`. Measure with the browser tab visible, because browsers slow down hidden tabs.
+- **Performance monitor:** add `?perf` to the web URL (or set `ZGR_PERF=1`) to show FPS, frame time, draw calls, triangles and a frame-time graph. Every frame slower than 34 ms is logged to the browser console with the game events in it (`burst`, `greeting`, `item:<type>`, `hit`, `lap`, `go`, `finish`), which points at the cause. Combine both: `?perf&autopilot`. Add `track=<index>` (web) or `ZGR_TRACK=<index>` to force a track, for example `?autopilot&track=1`. Measure with the browser tab visible, because browsers slow down hidden tabs.
 - **Web export:** Project ▸ Export ▸ Web (preset already points at `build/web/index.html`, single-threaded, release, custom HTML shell `res://web/shell.html`, include filter `assets/text/*.json`). `build/.gdignore` keeps the build out of the Godot import.
 - **Deploy:** commit `build/web/` and push to `main` with git or GitHub Desktop (the browser uploader can't take the 40 MB `index.wasm`). Pages **Source** is set to **GitHub Actions**: the workflow uploads `build/web/` with `actions/upload-pages-artifact` and publishes it with `actions/deploy-pages`. It runs only when `build/web/` or the workflow changes; it can also be run by hand from the Actions tab.
 
@@ -357,7 +373,7 @@ To change a model: open the `.blend` in Blender, edit, save, run `art/tools/expo
 - Graphics quality setting (High/Low): Low would use fewer trees and bushes, shorter shadows and no MSAA.
 
 **P1: launch (6 Feb 2027)**
-- More tracks with a track select. An **oval track is a must** (player request, v0.7). Other ideas: Petaling Street night market, Penang waterfront on Chap Goh Mei.
+- ~~Oval track and track select~~ (Lantern Festival Oval, done in v0.8). More tracks: Petaling Street night market, Penang waterfront on Chap Goh Mei. Possible oval upgrades: banked turns, a crowd in the grandstands.
 - Grand Prix cup of 3 races with points, and an end-of-cup podium.
 - Difficulty levels (Easy, Normal, Hard), set through `rb` and AI skill.
 - Start boost: press at "Huat!" for a launch boost.

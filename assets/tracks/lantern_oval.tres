@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/track_data.gd" id="1_td"]
+
+[resource]
+script = ExtResource("1_td")
+display_name = "Lantern Festival Oval"
+chinese = "元宵环道"
+difficulty = 1
+description = "Two long straights and two gentle turns on an extra-wide road, with grandstands cheering on both sides. The best place to learn the controls."
+control_points = PackedVector2Array(110, 147, 140, 147, 170, 147, 200, 147, 230.0, 147.0, 255.0, 140.3, 273.3, 122.0, 280.0, 97.0, 273.3, 72.0, 255.0, 53.7, 230, 47, 200, 47, 170, 47, 140, 47, 110, 47, 80, 47, 50.0, 47.0, 25.0, 53.7, 6.7, 72.0, 0.0, 97.0, 6.7, 122.0, 25.0, 140.3, 50, 147, 80, 147)
+road_half_width = 13.0
+has_river = false
+item_box_rows = PackedFloat32Array(0.14, 0.5, 0.86)
+item_box_lanes = PackedFloat32Array(-6, 0, 6)
+boost_pads = PackedFloat32Array(0.04, 0.47)
+couplet_gates = PackedFloat32Array(0.09, 0.42, 0.62, 0.95)
+tree_count = 220
+bush_count = 200
+pagoda_spots = PackedVector2Array(140, 97)
+grandstands = PackedVector3Array(95, 175, 180, 185, 175, 180, 95, 19, 0, 185, 19, 0)

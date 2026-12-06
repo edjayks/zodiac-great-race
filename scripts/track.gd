@@ -22,6 +22,8 @@ var gates: Array = []   # couplet archways (couplet_gate.gd), filled with text b
 
 ## Centre line of the river (z) at a given x.
 func ry(x: float) -> float:
+	if not data.has_river:
+		return -100000.0
 	return data.river_z + data.river_amplitude * sin(x / data.river_wavelength)
 
 
@@ -114,7 +116,8 @@ func build(d: TrackData) -> void:
 	for f in d.boost_pads:
 		pads.append(int(round(N * f)))
 	_ground()
-	_river()
+	if data.has_river:
+		_river()
 	_road()
 	_start()
 	_pads()
@@ -124,6 +127,7 @@ func build(d: TrackData) -> void:
 	_bushes()
 	_hills()
 	_pagodas()
+	_grandstands()
 	_couplet_gates()
 
 
@@ -295,7 +299,11 @@ func _start() -> void:
 		s += sq
 		k += 1
 	_commit(st, _vmat())
-	_place(Data.scene("start_gate"), _v3(p, 0), -ang[0] - PI / 2)
+	# The gate is built for a 10 m road half-width: stretch it to this road, but keep the sign's text in proportion.
+	var gate := _place(Data.scene("start_gate"), _v3(p, 0), -ang[0] - PI / 2)
+	gate.scale.x = HW / 10.0
+	for lbl in gate.find_children("*", "Label3D"):
+		lbl.scale.x = 10.0 / HW
 
 
 func _pads() -> void:
@@ -389,7 +397,7 @@ func _trees() -> void:
 		var z := rng.randf_range(-90, WH + 90)
 		if absf(z - ry(x)) < RW + 5:
 			continue
-		if min_dist(x, z) < HW + 7:
+		if min_dist(x, z) < HW + 7 or _near_stand(x, z):
 			continue
 		count += 1
 		var s := rng.randf_range(0.85, 1.3)
@@ -417,7 +425,7 @@ func _bushes() -> void:
 		var p := pts[i] + nrm[i] * side * rng.randf_range(HW + 4.4, HW + 16.0)
 		if absf(p.y - ry(p.x)) < RW + 3:
 			continue
-		if min_dist(p.x, p.y) < HW + 3.6:
+		if min_dist(p.x, p.y) < HW + 3.6 or _near_stand(p.x, p.y):
 			continue
 		count += 1
 		var s := rng.randf_range(0.8, 1.35)
@@ -458,7 +466,9 @@ func _couplet_gates() -> void:
 			guard += 1
 			if guard > 40:
 				break
-		gates.append(_place(Data.scene("couplet_gate"), _v3(pts[i], 0.0), -ang[i] - PI / 2))
+		var g := _place(Data.scene("couplet_gate"), _v3(pts[i], 0.0), -ang[i] - PI / 2)
+		g.fit(HW)
+		gates.append(g)
 
 
 ## Draws one small copy of every scattered prop (as a MultiMesh, with shadows) at `at`, for
@@ -488,3 +498,16 @@ func warm_up_props(at: Vector3, right: Vector3) -> Node3D:
 		proto.free()
 		k += 1
 	return root
+
+
+func _grandstands() -> void:
+	for g in data.grandstands:
+		_place(Data.scene("grandstand"), Vector3(g.x, 0, g.y), deg_to_rad(g.z))
+
+
+## True if (x, z) is on or right next to a grandstand (scenery keeps clear).
+func _near_stand(x: float, z: float) -> bool:
+	for g in data.grandstands:
+		if absf(x - g.x) < 30.0 and absf(z - g.y) < 16.0:
+			return true
+	return false

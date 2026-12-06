@@ -29,6 +29,9 @@ var font_title: Font
 var font_brush: Font   # Ma Shan Zheng brush calligraphy, for greetings and couplets
 var characters: Array = []
 var kart_themes: Array = []
+var tracks: Array = []        # TrackData, in Data.TRACKS order
+var sel_track := 0            # chosen track (saved in user://settings.cfg)
+var track_idx := -1           # track currently built
 var sel_theme := 0       # player's chosen kart theme (index into kart_themes), saved in user://settings.cfg
 var greetings: Array = []
 var couplets: Array = []
@@ -55,7 +58,17 @@ func _ready() -> void:
 	font_brush = fbrush
 	characters = Data.load_characters()
 	kart_themes = Data.load_kart_themes()
+	tracks = Data.load_tracks()
 	_load_settings()
+	# dev: force a track for testing (ZGR_TRACK=1, or ?track=1 in the web URL)
+	var force := OS.get_environment("ZGR_TRACK")
+	if OS.has_feature("web"):
+		var q := str(JavaScriptBridge.eval("location.search"))
+		var at := q.find("track=")
+		if at >= 0:
+			force = q.substr(at + 6, 1)
+	if force.is_valid_int() and int(force) < tracks.size():
+		sel_track = int(force)
 	greetings = Data.load_json_list(Data.GREETINGS, "greetings")
 	couplets = Data.load_json_list(Data.COUPLETS, "couplets")
 	for i in characters.size():
@@ -63,10 +76,7 @@ func _ready() -> void:
 			featured = i
 	sel = featured
 	_env()
-	track = Track.new()
-	add_child(track)
-	track.build(load(Data.TRACK))
-	_make_boxes()
+	_build_track(sel_track)
 	racer_root = Node3D.new()
 	add_child(racer_root)
 	cam = Camera3D.new()
@@ -103,6 +113,18 @@ func _load_settings() -> void:
 	for i in kart_themes.size():
 		if kart_themes[i].id == tid:
 			sel_theme = i
+	var trk: String = cfg.get_value("player", "track", "")
+	for i in tracks.size():
+		if tracks[i].resource_path == trk:
+			sel_track = i
+
+
+func set_track(i: int) -> void:
+	sel_track = i
+	var cfg := ConfigFile.new()
+	cfg.load("user://settings.cfg")
+	cfg.set_value("player", "track", tracks[i].resource_path)
+	cfg.save("user://settings.cfg")
 
 
 func set_theme(i: int) -> void:
@@ -237,9 +259,40 @@ func new_race(pa: int) -> void:
 	_update_cam(0.0, true)
 
 
+## Builds track i (only if it isn't the one already built), with its item boxes.
+func _build_track(i: int) -> void:
+	if track and track_idx == i:
+		return
+	var rebuilt := track != null
+	if track:
+		for b in boxes:
+			b["node"].queue_free()
+		boxes.clear()
+		track.name = "OldTrack"
+		track.queue_free()
+	track = Track.new()
+	add_child(track)
+	track.build(tracks[i])
+	track_idx = i
+	_make_boxes()
+	if rebuilt:
+		_warm_track()
+
+
+## After switching tracks, draws one copy of each scenery prop out of sight under the ground for a
+## few frames, so their shaders are ready before the race (see _warm_up()).
+func _warm_track() -> void:
+	var p: Vector2 = track.pts[0]
+	var props := track.warm_up_props(Vector3(p.x, -3.0, p.y), Vector3.RIGHT)
+	for _i in 4:
+		await get_tree().process_frame
+	props.queue_free()
+
+
 func start_race() -> void:
 	showroom.visible = false
 	cam.fov = 70.0
+	_build_track(sel_track)
 	new_race(sel)
 	state = COUNT
 	cd = 3.0
@@ -692,7 +745,10 @@ func _unhandled_input(e: InputEvent) -> void:
 				player_use()
 			KEY_ENTER:
 				if state == MENU:
-					start_race()
+					if hud.tracks_ui.visible:
+						start_race()
+					else:
+						hud.show_tracks()
 			KEY_LEFT, KEY_A:
 				if state == MENU:
 					showroom.step_by(-1)

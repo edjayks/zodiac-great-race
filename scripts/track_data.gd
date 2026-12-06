@@ -4,6 +4,10 @@ extends Resource
 ## props (trees, lanterns, pagodas, gate, bridge parts, hills) come from assets/props/.
 
 @export var display_name := "River Crossing"
+@export var chinese := ""
+## 1 = Easy, 2 = Medium, 3 = Hard (shown on the track select screen).
+@export_range(1, 3) var difficulty := 2
+@export_multiline var description := ""
 ## Closed Catmull-Rom loop in metres (x, z). Sample 0 is the start line; racers drive towards point 1.
 @export var control_points := PackedVector2Array()
 @export var road_half_width := 10.0
@@ -11,6 +15,7 @@ extends Resource
 @export var laps := 3
 
 @export_group("River")
+@export var has_river := true
 @export var river_z := 92.0
 @export var river_amplitude := 7.0
 @export var river_wavelength := 36.0
@@ -35,6 +40,8 @@ extends Resource
 @export var lantern_spacing := 22
 @export var pagoda_spots := PackedVector2Array()
 @export var hill_count := 26
+## Grandstands beside the road: x, z and facing (degrees; 0 faces +Z). Scenery keeps clear of them.
+@export var grandstands := PackedVector3Array()
 ## Scattered scenery is split into square areas this many metres wide, so Godot can skip areas
 ## outside the camera view and use simpler LOD meshes for distant ones.
 @export var scatter_cell := 60.0

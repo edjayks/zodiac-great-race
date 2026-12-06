@@ -1,6 +1,6 @@
 # Zodiac Great Race: Goat Edition
 
-A 3D, third-person Lunar New Year kart racer for the Year of the Fire Goat (2027), made with Godot 4.7.2 and playable in the browser. Pick one of the 12 zodiac animals and race seven AI rivals over 3 laps of the River Crossing course.
+A 3D, third-person Lunar New Year kart racer for the Year of the Fire Goat (2027), made with Godot 4.7.2 and playable in the browser. Pick one of the 12 zodiac animals and a chariot, choose a track (the beginner-friendly Lantern Festival Oval or River Crossing) and race seven AI rivals over 3 laps.
 
 - **Play:** `https://<your-github-username>.github.io/<repo-name>/` once GitHub Pages is on (see below).
 - **Design doc:** [design/PRD.md](design/PRD.md). Read this first when continuing work.
@@ -16,7 +16,7 @@ assets/
   karts/models/      Blender exports (.glb) of the kart themes
   items/             Item box, firecracker, mandarin orange, lion shield, lantern float, Nian ring
   props/             Trees, lantern post, pagoda, start gate, bridge post/rail, hill
-  tracks/            Track layouts (river_crossing.tres)
+  tracks/            Track layouts (lantern_oval.tres, river_crossing.tres)
   fx/                Particle effects
   environment/       Sky, light and fog settings
   text/              New Year greetings (greetings.json) and spring couplets (couplets.json)

@@ -54,6 +54,9 @@ var theme_buttons: Array = []
 var race_b: Button
 var help_b: Button
 var help: Control
+var tracks_ui: Control
+var track_cards: Array = []
+var track_box: BoxContainer
 var drag_on := false
 var drag_moved := 0.0
 var drag_vel := 0.0
@@ -118,6 +121,34 @@ class SteerPad extends Control:
 		var kp := Vector2(c.x + knob * rng, c.y)
 		draw_circle(kp, size.y * 0.36, Color("f6c344"))
 		draw_circle(kp, size.y * 0.25, Color("b3121f"))
+
+
+## Small map of a track for the track select cards.
+class TrackPreview extends Control:
+	var pts := PackedVector2Array()
+	var river := PackedVector2Array()
+	func _draw() -> void:
+		if pts.is_empty():
+			return
+		var lo := pts[0]
+		var hi := pts[0]
+		for p in pts:
+			lo = lo.min(p)
+			hi = hi.max(p)
+		var s := minf((size.x - 20) / maxf(hi.x - lo.x, 1), (size.y - 20) / maxf(hi.y - lo.y, 1))
+		var o := (size - (hi - lo) * s) / 2 - lo * s
+		if river.size() > 1:
+			var rv := PackedVector2Array()
+			for p in river:
+				rv.append(o + p * s)
+			draw_polyline(rv, Color(0.29, 0.59, 0.84, 0.8), 5.0, true)
+		var poly := PackedVector2Array()
+		for p in pts:
+			poly.append(o + p * s)
+		poly.append(poly[0])
+		draw_polyline(poly, Color("5c0810"), 9.0, true)
+		draw_polyline(poly, Color("fff7e6"), 5.0, true)
+		draw_circle(poly[0], 6.0, Color("f6c344"))
 
 
 class ItemSlot extends Control:
@@ -528,9 +559,113 @@ func _build_menu() -> void:
 	race_b = _button("RACE!", true, 40)
 	race_b.custom_minimum_size = Vector2(0, 76)
 	race_b.focus_mode = Control.FOCUS_NONE
-	race_b.pressed.connect(func(): main.start_race())
+	race_b.pressed.connect(show_tracks)
 	theme_box.add_child(race_b)
 	_build_help()
+	_build_tracks()
+
+
+## Track select: shown after RACE! on the character select. One card per track (map, name,
+## difficulty, length, description); tap a card to choose it, then GO!
+func _build_tracks() -> void:
+	tracks_ui = ColorRect.new()
+	(tracks_ui as ColorRect).color = Color(0.2, 0.01, 0.03, 0.82)
+	tracks_ui.visible = false
+	add_child(tracks_ui)
+	_anchor(tracks_ui, 0, 0, 1, 1, 0, 0, 0, 0)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 14)
+	tracks_ui.add_child(outer)
+	_anchor(outer, 0, 0, 1, 1, 20, 16, -20, -16)
+	var title := _label("Choose a track", 44, true, GOLD, 10)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	outer.add_child(title)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(sc)
+	track_box = BoxContainer.new()
+	track_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	track_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	track_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	track_box.add_theme_constant_override("separation", 16)
+	sc.add_child(track_box)
+	var group := ButtonGroup.new()
+	for i in main.tracks.size():
+		var td: TrackData = main.tracks[i]
+		var card := Button.new()
+		card.toggle_mode = true
+		card.button_group = group
+		card.focus_mode = Control.FOCUS_NONE
+		card.custom_minimum_size = Vector2(320, 0)
+		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		card.add_theme_stylebox_override("normal", _sb(Color(0.36, 0.03, 0.06, 0.92), Color(0.96, 0.76, 0.27, 0.4), 2, 20))
+		card.add_theme_stylebox_override("hover", _sb(Color(0.45, 0.04, 0.08, 0.95), GOLD, 2, 20))
+		card.add_theme_stylebox_override("pressed", _sb(Color(0.55, 0.05, 0.09, 0.97), GOLD, 5, 20))
+		card.add_theme_stylebox_override("hover_pressed", _sb(Color(0.55, 0.05, 0.09, 0.97), GOLD, 5, 20))
+		card.pressed.connect(_pick_track.bind(i))
+		track_box.add_child(card)
+		track_cards.append(card)
+		var vb := VBoxContainer.new()
+		vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vb.add_theme_constant_override("separation", 6)
+		card.add_child(vb)
+		_anchor(vb, 0, 0, 1, 1, 16, 14, -16, -14)
+		var prev := TrackPreview.new()
+		prev.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		prev.custom_minimum_size = Vector2(0, 130)
+		var t := Track.new()
+		t.data = td
+		t.HW = td.road_half_width
+		t.RW = td.river_half_width
+		t.build_path()
+		for k in range(0, t.N, 6):
+			prev.pts.append(t.pts[k])
+		if td.has_river:
+			var x := -20.0
+			while x <= td.world_size.x + 20:
+				prev.river.append(Vector2(x, t.ry(x)))
+				x += 10.0
+		var length := t.LEN
+		t.free()
+		vb.add_child(prev)
+		var nm := HBoxContainer.new()
+		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nm.add_theme_constant_override("separation", 10)
+		vb.add_child(nm)
+		nm.add_child(_label(td.display_name, 26, true, GOLD, 6))
+		var zh := _label(td.chinese, 26, false, INK, 6)
+		zh.label_settings.font = main.font_brush
+		nm.add_child(zh)
+		var diff: String = ["Easy", "Medium", "Hard"][td.difficulty - 1]
+		var stars := "★".repeat(td.difficulty) + "☆".repeat(3 - td.difficulty)
+		vb.add_child(_label("%s  %s   ·   %d m a lap · %d laps" % [stars, diff, int(round(length)), td.laps], 18, false, INK, 4))
+		var d := _label(td.description, 17, false, Color(1, 0.97, 0.9, 0.9))
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		vb.add_child(d)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	outer.add_child(row)
+	var back := _button("Back", false, 24)
+	back.custom_minimum_size = Vector2(160, 64)
+	back.focus_mode = Control.FOCUS_NONE
+	back.pressed.connect(func(): tracks_ui.visible = false)
+	row.add_child(back)
+	var go := _button("GO!", true, 40)
+	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	go.custom_minimum_size = Vector2(0, 72)
+	go.focus_mode = Control.FOCUS_NONE
+	go.pressed.connect(func(): main.start_race())
+	row.add_child(go)
+	track_cards[main.sel_track].button_pressed = true
+
+
+func show_tracks() -> void:
+	tracks_ui.visible = true
+	track_cards[main.sel_track].button_pressed = true
+
+
+func _pick_track(i: int) -> void:
+	main.set_track(i)
 
 
 ## The old menu text (controls, 福 boxes, Goat Raft, items), now behind the "How to play" button.
@@ -704,6 +839,9 @@ func _resize() -> void:
 
 func _layout_menu(vs: Vector2) -> void:
 	var portrait := vs.y > vs.x
+	track_box.vertical = portrait
+	for c in track_cards:
+		c.custom_minimum_size = Vector2(0, 330) if portrait else Vector2(minf(420.0, (vs.x - 70) / maxf(track_cards.size(), 1)), 0)
 	_anchor(logo_box, 0, 0, 0, 0, 18, 12, 380, 80)
 	_anchor(help_b, 1, 0, 1, 0, -166, 14, -16, 60)
 	var hp: Control = help.get_meta("panel")
@@ -727,6 +865,7 @@ func _layout_menu(vs: Vector2) -> void:
 func show_menu() -> void:
 	menu.visible = true
 	help.visible = false
+	tracks_ui.visible = false
 	race_ui.visible = false
 	result.visible = false
 	pausep.visible = false
@@ -738,6 +877,7 @@ func show_menu() -> void:
 
 func show_race() -> void:
 	menu.visible = false
+	tracks_ui.visible = false
 	race_ui.visible = true
 	result.visible = false
 	pausep.visible = false
@@ -895,7 +1035,7 @@ func update_hud() -> void:
 ## Drag or swipe anywhere outside the buttons to browse animals; a horizontal trackpad swipe or
 ## the mouse wheel also steps through them.
 func _unhandled_input(e: InputEvent) -> void:
-	if not menu.visible or help.visible:
+	if not menu.visible or help.visible or tracks_ui.visible:
 		return
 	var w := get_viewport().get_visible_rect().size.x
 	var slot_px := maxf(w * 0.42, 160.0)
