@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vfgas"]
+albedo_color = Color(0.35686275, 0.20784314, 0.09411765, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_suw32"]
+size = Vector3(0.3, 1.1, 0.3)
+
+[node name="BridgePost" type="Node3D" unique_id=341530339]
+
+[node name="Post" type="MeshInstance3D" parent="." unique_id=103250684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+material_override = SubResource("StandardMaterial3D_vfgas")
+mesh = SubResource("BoxMesh_suw32")

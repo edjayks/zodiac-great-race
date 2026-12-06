@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/pig/pig_rider.tscn" id="1_c2r5o"]
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="2_jjwl4"]
+
+[resource]
+script = ExtResource("2_jjwl4")
+id = "pig"
+display_name = "Pig"
+chinese = "猪"
+head_color = Color(0.9490196, 0.654902, 0.70980394, 1)
+kart_color = Color(0.2901961, 0.56078434, 0.3529412, 1)
+weight = 5
+rider_scene = ExtResource("1_c2r5o")

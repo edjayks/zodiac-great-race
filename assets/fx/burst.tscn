@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tk6xp"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="SphereMesh_ihmk3"]
+material = SubResource("StandardMaterial3D_tk6xp")
+radius = 0.15
+height = 0.3
+radial_segments = 6
+rings = 3
+
+[node name="Burst" type="CPUParticles3D" unique_id=771061286]
+emitting = false
+amount = 20
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("SphereMesh_ihmk3")
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, -12, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 10.0

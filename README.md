@@ -1,0 +1,76 @@
+# Zodiac Great Race: Goat Edition
+
+A 3D, third-person Lunar New Year kart racer for the Year of the Fire Goat (2027), made with Godot 4.7.2 and playable in the browser. Pick one of the 12 zodiac animals and race seven AI rivals over 3 laps of the River Crossing course.
+
+- **Play:** `https://<your-github-username>.github.io/<repo-name>/` once GitHub Pages is on (see below).
+- **Design doc:** [design/PRD.md](design/PRD.md). Read this first when continuing work.
+
+## Repository layout
+
+```
+project.godot, main.tscn, export_presets.cfg   Godot project files (open project.godot)
+scripts/        Game code (GDScript)
+assets/
+  characters/<id>/   One folder per racer: <id>.tres (stats, colours, names) + <id>_rider.tscn (model)
+  karts/kart.tscn    The shared kart, painted per character at runtime
+  items/             Item box, firecracker, mandarin orange, lion shield, lantern float, Nian ring
+  props/             Trees, lantern post, pagoda, start gate, bridge post/rail, hill
+  tracks/            Track layouts (river_crossing.tres)
+  fx/                Particle effects
+  environment/       Sky, light and fog settings
+  fonts/             Lilita One + a Noto Sans SC subset (with OFL licences)
+docs/           The exported web build. GitHub Pages serves this folder.
+design/PRD.md   Product requirements: the source of truth for the game's design.
+```
+
+## Edit the game
+
+1. Install **Godot 4.7.2** (standard build, not .NET) from godotengine.org.
+2. In Godot, click **Import**, pick this folder's `project.godot`, then **Import & Edit**.
+3. Press **F5** to play.
+
+Controls: ← → or A/D steer, ↓ brake, Space item, P pause. On touch screens, a steering bar sits at the bottom left and the item button at the bottom right.
+
+## Rebuild the web version
+
+1. In Godot: **Editor ▸ Manage Export Templates ▸ Download and Install** (once).
+2. **Project ▸ Export ▸ Web ▸ Export Project**. The path is already set to `docs/index.html`, so it overwrites the old build. Keep **Export With Debug** unticked.
+3. Commit and push. GitHub Pages updates within a minute or two.
+
+The `docs/.gdignore` file stops Godot from importing the build as game assets. `docs/.nojekyll` tells GitHub Pages to serve the files as they are.
+
+## Publish on GitHub Pages
+
+The engine file `docs/index.wasm` is about 40 MB. GitHub's website upload only accepts files up to 25 MB, so push with **GitHub Desktop** or the `git` command line, not the browser's "Upload files" page. (Files up to 100 MB are fine over git.)
+
+With GitHub Desktop:
+
+1. Create a new repository on github.com (empty: no README, no .gitignore).
+2. In GitHub Desktop: **File ▸ Add Local Repository**, choose this folder. When it asks, choose **create a repository**, then **Publish repository**.
+
+With git:
+
+```bash
+cd zodiac-great-race
+git init
+git add .
+git commit -m "Zodiac Great Race prototype"
+git branch -M main
+git remote add origin https://github.com/<your-username>/<repo-name>.git
+git push -u origin main
+```
+
+Then turn on Pages: on github.com open the repository's **Settings ▸ Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, choose branch **main** and folder **/docs**, and click **Save**. The game appears at `https://<your-username>.github.io/<repo-name>/` after a minute or two.
+
+## Test without playing
+
+Run the game with the environment variable `ZGR_AUTOPILOT=1`. The AI drives your kart, the race starts straight away, and the finish place and time print to the console:
+
+```bash
+ZGR_AUTOPILOT=1 godot --headless --fixed-fps 60 --quit-after 6000
+```
+
+## Credits and licences
+
+- Fonts: Lilita One (Juan Montoreano) and Noto Sans CJK SC (Adobe/Google, subset), both under the SIL Open Font License 1.1. See `assets/fonts/`.
+- Engine: Godot Engine (MIT).

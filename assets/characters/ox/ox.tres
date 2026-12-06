@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/ox/ox_rider.tscn" id="1_f3ikf"]
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="2_uetsj"]
+
+[resource]
+script = ExtResource("2_uetsj")
+id = "ox"
+display_name = "Ox"
+chinese = "牛"
+head_color = Color(0.47843137, 0.29411766, 0.16470589, 1)
+kart_color = Color(0.18431373, 0.41960785, 0.22745098, 1)
+accel = 2
+handling = 2
+weight = 5
+rider_scene = ExtResource("1_f3ikf")

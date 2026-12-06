@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/goat/goat_rider.tscn" id="1_422jq"]
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="2_s8ai4"]
+
+[resource]
+script = ExtResource("2_s8ai4")
+id = "goat"
+display_name = "Goat"
+chinese = "羊"
+head_color = Color(0.96862745, 0.94509804, 0.88235295, 1)
+kart_color = Color(0.76862746, 0.08627451, 0.10980392, 1)
+accel = 4
+handling = 4
+raft_multiplier = 2.0
+special = "Fills the Goat Raft meter twice as fast."
+rider_scene = ExtResource("1_422jq")

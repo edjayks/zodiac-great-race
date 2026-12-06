@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/snake/snake_rider.tscn" id="1_ti53o"]
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="2_2ajij"]
+
+[resource]
+script = ExtResource("2_2ajij")
+id = "snake"
+display_name = "Snake"
+chinese = "蛇"
+head_color = Color(0.3529412, 0.65882355, 0.26666668, 1)
+kart_color = Color(0.48235294, 0.24705882, 0.627451, 1)
+handling = 5
+weight = 2
+rider_scene = ExtResource("1_ti53o")

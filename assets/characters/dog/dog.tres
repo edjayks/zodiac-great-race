@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/dog/dog_rider.tscn" id="1_gfl1m"]
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="2_xq5x3"]
+
+[resource]
+script = ExtResource("2_xq5x3")
+id = "dog"
+display_name = "Dog"
+chinese = "狗"
+head_color = Color(0.7882353, 0.6039216, 0.35686275, 1)
+kart_color = Color(0.23921569, 0.3529412, 0.6, 1)
+speed = 4
+rider_scene = ExtResource("1_gfl1m")

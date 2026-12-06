@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/rabbit/rabbit_rider.tscn" id="1_0fkjn"]
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="2_1cv3m"]
+
+[resource]
+script = ExtResource("2_1cv3m")
+id = "rabbit"
+display_name = "Rabbit"
+chinese = "兔"
+head_color = Color(0.95686275, 0.92941177, 0.89411765, 1)
+kart_color = Color(0.9098039, 0.3647059, 0.6039216, 1)
+accel = 5
+handling = 4
+weight = 1
+rider_scene = ExtResource("1_0fkjn")

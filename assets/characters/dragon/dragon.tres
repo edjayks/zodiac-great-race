@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/dragon/dragon_rider.tscn" id="1_luxnh"]
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="2_gyru7"]
+
+[resource]
+script = ExtResource("2_gyru7")
+id = "dragon"
+display_name = "Dragon"
+chinese = "龙"
+head_color = Color(0.84705883, 0.20784314, 0.16470589, 1)
+kart_color = Color(0.9647059, 0.7647059, 0.26666668, 1)
+speed = 5
+handling = 2
+weight = 4
+rider_scene = ExtResource("1_luxnh")

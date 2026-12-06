@@ -1,0 +1,313 @@
+# Zodiac Great Race: Goat Edition — Product Requirements Document
+
+| | |
+|---|---|
+| Status | Playable prototype (v0.2, single player, 1 track) |
+| Engine | Godot 4.7.2, Compatibility renderer, Web (HTML5) export |
+| Target release | Soft launch 18–22 Jan 2027 · Lunar New Year 6 Feb 2027 · Chap Goh Mei finale 20 Feb 2027 |
+| Last updated | 6 Dec 2026 |
+
+This document is the source of truth for the game. It describes what exists today (sections 1–9) and what is planned (sections 10–12). When the code and this document disagree, update one of them so they match again.
+
+---
+
+## 1. Summary
+
+A casual 3D kart racer set during Lunar New Year 2027, the Year of the Fire Goat. The player picks one of the 12 Chinese zodiac animals and races seven AI rivals around a festive course, using Lunar New Year–themed items. The theme comes from the legend of the Jade Emperor's Great Race, which set the order of the zodiac. The Goat is the featured character: it is always in the race and has a special ability drawn from the folk tale where the Goat, Monkey and Rooster crossed the river together.
+
+**Pillars**
+
+1. **Instant fun.** A race lasts under a minute, the kart accelerates by itself, and the controls fit one thumb on each side.
+2. **Festive and kind.** It is bright, lucky and cheerful. Every failure state is light-hearted, and the Goat is always cute and lucky.
+3. **Plays anywhere.** A browser link opens it on phone or desktop with no install.
+4. **Easy to extend.** Every character, object and track is its own asset file, so new content stays consistent.
+
+**Audience:** families and casual players in Malaysia, Singapore and the wider Lunar New Year audience, including non-Chinese-speaking players. All UI is in English, and Chinese characters are decorative.
+
+---
+
+## 2. Platforms and technical constraints
+
+- **Primary:** mobile browsers (iOS Safari, Android Chrome) in landscape. **Secondary:** desktop browsers.
+- Godot **4.7.2**, **GL Compatibility** renderer (WebGL 2). No Forward+ or Mobile-renderer-only features (no SDFGI, no volumetric fog, no GPU particles; use CPUParticles3D).
+- Web export is **single-threaded** (`variant/thread_support=false`), so it runs on any static host without special server headers.
+- Engine download is about 40 MB (`index.wasm`, about 10 MB compressed). The game data (`index.pck`) is about 0.3 MB.
+- Hosting: GitHub Pages from the `/docs` folder of the `main` branch.
+- UI scaling: `display/window/stretch` = `canvas_items` + `expand`, base size 640 × 640, so UI scales with the shorter side of the screen.
+
+---
+
+## 3. Core gameplay
+
+### 3.1 Race format
+
+- 8 racers: the player, the Goat (if the player didn't pick it) and the rest drawn at random from the other 10 animals.
+- 3 laps (`TrackData.laps`). The race ends for the player on crossing the line after the final lap. AI racers keep racing behind the results screen.
+- Starting grid: 2 columns 4 m either side of the centre line, rows 11 m apart. The player starts in grid slot 6 (index 5).
+- Countdown 3‑2‑1 then **"Huat!"** (a Hokkien cheer for prosperity).
+- Ranking: finished racers by finish time, then everyone else by lap progress.
+- A typical race takes about 50–55 s (about 17 s per lap).
+
+### 3.2 Controls
+
+| Input | Steer | Brake | Use item | Pause |
+|---|---|---|---|---|
+| Keyboard | ← → or A/D | ↓ or S | Space, ↑ or W | P or Esc |
+| Touch | Steering bar, bottom left: the further your thumb is from the centre, the harder you turn (linear, 6% dead zone) | — | Item box, bottom right | II button, top right |
+
+- Acceleration is automatic.
+- Steering eases towards the input at 9 units/s (full lock in about 0.11 s). Turn rate is proportional to the eased steering value, and it is constant at race speed. This was a deliberate fix for "delayed and not linear" feedback on the first prototype.
+- Leaving the browser tab or app pauses the game.
+
+### 3.3 Kart handling (per character, stats 1–5)
+
+| Property | Formula |
+|---|---|
+| Top speed | 30 + 1.5 × Speed m/s |
+| Acceleration | 15 + 3.5 × Accel m/s² (× 2.5 while boosting) |
+| Turn rate | 1.9 + 0.22 × Handling rad/s, scaled by clamp(v/16 + 0.2, 0, 1) |
+| Weight | Pushes lighter karts aside in collisions (collision distance 3 m) |
+| Braking | 52 m/s² |
+| Above top speed | Slows by 38 m/s² |
+
+Surfaces and modifiers:
+
+| Condition | Top speed |
+|---|---|
+| Road or bridge | × 1.0 |
+| Grass (more than 0.6 m beyond the road edge) | × 0.52 |
+| River (off the bridges) | × 0.34, with splash |
+| Boost (item, pad or Raft) | × 1.45 |
+| Lantern Float | × 1.06, ignores surface penalties |
+
+When a racer is hit, it spins out (speed decays with factor 0.2 per second, no control), then is immune for 1 s. Hits don't stack while spinning.
+
+### 3.4 Goat Raft (drafting)
+
+- A racer **drafts** when another racer is 2.6–12.5 m ahead within about 25° of its heading, and its own speed is above 12 m/s.
+- While drafting, the Raft meter fills at 0.4/s × `raft_multiplier`. When not drafting it drains at 0.12/s.
+- A full meter gives a 1.3 s boost and resets.
+- The Goat has `raft_multiplier = 2.0`, so its meter fills twice as fast. The toast for this is "Goat Raft boost! 三羊开泰".
+
+### 3.5 Catch-up (rubber banding)
+
+- AI top speed × `rb`, where `rb = skill × clamp(1 − (AI progress − player progress) × 0.0006, 0.88, 1.1)`.
+- Progress is counted in track samples (about 1 m each). `skill` is random per AI racer, 0.93–0.99.
+- Item odds favour racers near the back (see 4.2).
+
+### 3.6 Item boxes and boost pads
+
+- Item boxes: gold cubes with **福** hung upside down on every side (倒 "upside down" sounds like 到 "arrives", so the fortune arrives). The track has 3 rows of 3 boxes, at 14%, 46% and 78% of the lap.
+- Pickup radius 2.6 m. A box respawns after 3 s. You can hold only one item.
+- When the player picks up an item, the HUD slot spins through the icons for 1 s before the item is decided.
+- Boost pads: gold chevrons at 25% and 62% of the lap. Driving over one gives at least 0.9 s of boost.
+
+---
+
+## 4. Items
+
+### 4.1 Item list
+
+| Item | Effect | Asset |
+|---|---|---|
+| **Ang Pow Boost** | Boost for 1.5 s | (HUD icon only) |
+| **Firecracker** | Flies along the track at 66 m/s for up to 2.4 s, at the thrower's lateral offset (clamped to ±7 m). The first other racer within 2.6 m spins out for 1.2 s. | `assets/items/firecracker.tscn` |
+| **Mandarin Orange** | Dropped 3.4 m behind. Lasts 25 s. The first racer within 2.4 m spins out for 1.0 s. | `assets/items/mandarin_orange.tscn` |
+| **Lion Mask** | Shield for 8 s. Blocks one hit, then disappears. | `assets/items/lion_shield.tscn` |
+| **Lantern Float** | 3.5 s: the kart floats 1.2 m up, is immune to hits and hazards, and ignores grass and water. | `assets/items/lantern_float.tscn` |
+| **Nian Roar** | The current leader (if it isn't you) spins out for 1.9 s. A purple ring expands from the leader. | `assets/items/nian_ring.tscn` |
+
+### 4.2 Item odds
+
+Let t = place / 7, where place is 0 for 1st and 7 for 8th. The relative weights are:
+
+| Item | Weight |
+|---|---|
+| Ang Pow Boost | 0.10 + 0.35t |
+| Firecracker | 0.30 |
+| Mandarin Orange | 0.42 − 0.32t |
+| Lion Mask | 0.26 − 0.12t |
+| Lantern Float | 0.05 + 0.20t |
+| Nian Roar | 0.10 + 0.10t, only in 6th–8th; otherwise 0 |
+
+### 4.3 AI item use
+
+AI racers wait 0.6–3.1 s after a pickup, then:
+
+- Firecracker: fire only when a racer is up to 40 samples ahead (with a small chance to fire anyway).
+- Orange: drop only when a racer is up to 30 samples behind (small chance anyway).
+- Boost: don't use while off the road.
+- Everything else: use straight away.
+
+AI racers also steer around oranges up to 13 m ahead.
+
+---
+
+## 5. Characters
+
+All 12 zodiac animals, in legend order. Each one is a `CharacterData` resource plus a rider scene in `assets/characters/<id>/`.
+
+| # | id | Name | 中文 | Speed | Accel | Handling | Weight | Kart colour | Look |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | rat | Rat | 鼠 | 2 | 5 | 5 | 1 | #2f7fc4 | Grey, round ears |
+| 2 | ox | Ox | 牛 | 3 | 2 | 2 | 5 | #2f6b3a | Brown, cream horns |
+| 3 | tiger | Tiger | 虎 | 5 | 2 | 3 | 4 | #262626 | Orange, pointed ears, stripes |
+| 4 | rabbit | Rabbit | 兔 | 3 | 5 | 4 | 1 | #e85d9a | White, long ears |
+| 5 | dragon | Dragon | 龙 | 5 | 3 | 2 | 4 | #f6c344 | Red, gold antlers |
+| 6 | snake | Snake | 蛇 | 3 | 3 | 5 | 2 | #7b3fa0 | Green, no ears |
+| 7 | horse | Horse | 马 | 5 | 3 | 3 | 3 | #e4e4e4 | Brown, pointed ears |
+| 8 | **goat** | **Goat** | **羊** | 3 | 4 | 4 | 3 | #c4161c (Fire Goat red) | Cream, curled horns, beard, tuft. **Special: Raft ×2** |
+| 9 | monkey | Monkey | 猴 | 3 | 4 | 5 | 2 | #19a0a8 | Tan, round ears |
+| 10 | rooster | Rooster | 鸡 | 4 | 4 | 3 | 2 | #d94f1e | Yellow, red comb, beak, wattle |
+| 11 | dog | Dog | 狗 | 4 | 3 | 3 | 3 | #3d5a99 | Tan, floppy ears |
+| 12 | pig | Pig | 猪 | 3 | 3 | 3 | 5 | #4a8f5a | Pink, snout, small ears |
+
+Stat totals range from 12 to 14. The Goat's balanced stats plus its Raft special make it the recommended pick for new players.
+
+---
+
+## 6. Track: River Crossing
+
+Defined in `assets/tracks/river_crossing.tres` (`TrackData`).
+
+- A closed Catmull-Rom loop through 14 control points, resampled to 648 points about 1 m apart (lap length about 648 m). The world is 280 × 195 m.
+- Road half-width 10 m, with red/white curbs (1.5 m) and a dashed yellow centre line.
+- **River:** runs east–west along z = 92 + 7·sin(x/36), half-width 6 m, with sandy banks. The road crosses it twice on **wooden bridges**: the road rises 0.9 m, has plank colouring, and red rails on posts.
+- **Start/finish:** a checkered line at sample 0 and the red **起点 START** gate.
+- Scenery: lantern posts every 22 samples on both sides, 420 trees (blossom 34%, mandarin 21%, green 45%) kept clear of the road and river, 26 distant hills, and pagodas at up to 4 spots.
+- Lighting: a warm late-afternoon sun with 80 m shadows, a procedural sky, and light fog (`assets/environment/festival_day.tres`).
+
+---
+
+## 7. Screens and UI
+
+| Screen | Contents |
+|---|---|
+| **Menu** | Left panel (full width when the screen is narrower than 760 px) over a live AI demo race following the Goat. Shows the title, subtitle, a 4-column grid of 12 character buttons (3 columns under 520 px), the selected character's stat bars and special, the **Race as …** button, how to play, and the item list with icons. |
+| **Race HUD** | Top left: place ("1st") with "/8" and "Lap n/3 · m:ss.ss". Top right: minimap (river, track, racer dots, player in gold) and pause button. Bottom left: steering bar (touch only). Bottom right: Raft meter and item slot. Bottom centre: keyboard hints (non-touch only). Toasts appear top centre; countdown and finish text appear large in the centre. On a touch device held in portrait, a "Turn your phone sideways" hint shows. |
+| **Results** | Shown 1.4 s after the player finishes and refreshed every 0.4 s. Title: "Huat ah! You won!", "2nd place, on the podium!" or "You finished 5th". Then the time, best time and new-best flag, then the table of all racers (unfinished show "racing…"). Buttons: **Race again** and **Change racer**. |
+| **Pause** | Resume, Quit to menu. |
+
+Visual style: lacquer red #b3121f, deep red #5c0810, gold #f6c344, cream #fff7e6. Fonts: **Lilita One** for display text (falls back to the CJK font for Chinese), **Noto Sans SC subset** for body text and all Chinese characters.
+
+Best time per character is saved in `user://best.cfg` (IndexedDB on the web).
+
+---
+
+## 8. Architecture
+
+### 8.1 Scripts
+
+| Script | Responsibility |
+|---|---|
+| `scripts/main.gd` | Root controller. Builds the world, loads characters and the track, runs states (MENU → COUNT → RACE → DONE, plus PAUSED), the per-frame race step, items, collisions, catch-up, camera, finish and best times. |
+| `scripts/kart.gd` (`Kart`) | One racer. Physics on the ground plane (x, z), track locating and lap counting, AI steering, and instancing its model from assets. |
+| `scripts/track.gd` (`Track`) | Builds a course from a `TrackData`: samples the spline, builds road, curb, river, start-line and pad meshes, places props (MultiMesh `scatter()` for repeated props, instancing for unique ones). Provides `locate()`, `ry()` and `min_dist()`. |
+| `scripts/hud.gd` | All 2D UI built in code: HUD, touch input, menu, results, pause. Includes the custom-drawn `Minimap`, `SteerPad` and `ItemSlot` controls. |
+| `scripts/data.gd` (`Data`) | Content registry: character list (menu order), featured character, track path, scene paths, item names and descriptions. |
+| `scripts/character_data.gd` (`CharacterData`) | Resource type for a character. |
+| `scripts/track_data.gd` (`TrackData`) | Resource type for a track layout. |
+
+The simulation is custom arcade physics, not Godot physics bodies. Positions are 2D on the ground plane, and height comes from the track (bridges) or a fixed offset (river, lantern).
+
+### 8.2 Camera
+
+Chase camera 9 m behind and 4.2 m above the player, looking at a point 5 m ahead and 1.4 m up. Position smoothing is `1 − e^(−10·dt)`. FOV is 70°, widening to 80° while boosting. The camera follows the heading, not the spin animation.
+
+### 8.3 Asset conventions (required for consistency)
+
+General rules:
+
+- Units are metres. **Forward is −Z**, up is +Y. A model's origin sits on the ground at its centre.
+- Materials are `StandardMaterial3D`, set as `material_override` on each `MeshInstance3D`. Keep to flat colours (no textures) unless an art pass changes this for everything.
+- Keep node names. The code looks up the names listed below.
+
+| Asset | Required structure |
+|---|---|
+| `assets/karts/kart.tscn` | `Body/Chassis` and `Body/Spoiler` (recoloured with the character's `kart_color` at runtime), `Body/RiderMount` (rider is added here; tilts with steering), `Wheels/*` (each spins around its local Y axis), `FlameL`, `FlameR` (shown while boosting), `ShieldMount`, `LanternMount`, `Tag` (Label3D name tag), `FxBoost`, `FxSplash`, `FxDust` (CPUParticles3D). |
+| `assets/characters/<id>/<id>_rider.tscn` | Root Node3D in kart space (same origin as the kart). The head sits at about (0, 1.85, 0.2), seated over the kart. |
+| `assets/characters/<id>/<id>.tres` | `CharacterData`: id, display_name, chinese, head_color, kart_color, speed, accel, handling, weight (1–5), raft_multiplier, special, rider_scene. |
+| `assets/items/*.tscn` | Root Node3D. `nian_ring.tscn` must have a `Ring` MeshInstance3D (its material is duplicated and faded at runtime). |
+| `assets/fx/burst.tscn` | A one-shot CPUParticles3D root whose mesh material uses vertex colour, so the code can tint it with `color`. |
+| `assets/props/*.tscn` | Props drawn with `scatter()` (trees, lantern post, bridge post and rail, hill) must contain **only MeshInstance3D nodes** (any nesting). No scripts, lights or particles, because `scatter()` turns each mesh into a MultiMesh. `start_gate.tscn` and `pagoda.tscn` are instanced, so they may contain anything. The start gate spans X with the road running along Z. |
+| `assets/tracks/*.tres` | `TrackData`. Sample 0 is the start line, and racers drive towards control point 1. |
+
+### 8.4 How to add content
+
+- **Character:** create `assets/characters/<id>/` with `<id>_rider.tscn` (copy an existing rider) and `<id>.tres` (a new CharacterData pointing at the rider). Add the `.tres` path to `Data.CHARACTERS`. The menu grid, minimap colour, results table and best times pick it up automatically.
+- **Item:** add an id to `Data.ITEMS` and `Data.INFO`, a weight in `main.gd roll_item()`, the effect in `use_item()`, AI rules in `_ai_use()`, a HUD icon in `hud.gd ItemSlot._draw()`, and a scene in `assets/items/` registered in `Data.SCENES` if it appears in the world.
+- **Prop:** create the scene under `assets/props/` following 8.3, register it in `Data.SCENES`, and place or scatter it from `track.gd`.
+- **Track:** create a new `TrackData` `.tres`. For now, switch `Data.TRACK` to it; track selection is in the backlog.
+- **Chinese text:** the CJK font is a subset. Any new Chinese character must be added to it, or it renders as a box on the web. Rebuild the subset from Noto Sans CJK SC with every character used:
+  `pyftsubset NotoSansCJK-Bold.ttc --font-number=2 --text="<all Chinese characters used>" --unicodes="U+0020-007E,U+00B7,U+00D7,U+2022,U+2026,U+2190-2193,U+25B6,U+25C0" --output-file=assets/fonts/NotoSansSC-Sub.otf`
+  The characters used today are: 羊年大吉鼠牛虎兔龙蛇马猴鸡狗猪福起点三开泰喜气洋洋恭发财终.
+
+### 8.5 Build, test and deploy
+
+- **Run:** open `project.godot` in Godot 4.7.2 and press F5.
+- **Automated race:** `ZGR_AUTOPILOT=1 godot --headless --fixed-fps 60 --quit-after 6000` lets the AI drive the player's kart and prints `FINISH place=… time=…`. Use it after any change to physics, track or items.
+- **Web export:** Project ▸ Export ▸ Web (preset already points at `docs/index.html`, single-threaded, release). `docs/.gdignore` keeps the build out of the Godot import, and `docs/.nojekyll` keeps GitHub Pages from processing it.
+- **Deploy:** push to `main` with git or GitHub Desktop. The browser uploader can't take the 40 MB `index.wasm`. Pages is set to **main /docs**.
+
+---
+
+## 9. Cultural and content guidelines
+
+- **The number 4** sounds like "death" in Chinese. Avoid it in designed numbers: lap counts, prize tiers, timers, level numbers. Prefer 3, 8, 88 and 2/7 (lucky for the Goat year). Race placings still show "4th"; see open questions.
+- **The Goat is always positive:** gentle, lucky, creative. No "unlucky goat year" jokes.
+- **Colours:** red and gold lead, with purple or green accents. Avoid white- or black-dominant festive art (funeral colours). No black or white ang pow.
+- **No gambling mechanics:** no paid random rewards, loot boxes or real-money stakes. Items picked up in a race are free and fine. Any future prizes must be skill-based or guaranteed (Malaysian Lotteries Act and Common Gaming Houses Act).
+- **Multicultural audience:** English UI, with Chinese as decoration. Keep food imagery neutral: no pork dishes or alcohol. The Pig appears only as a zodiac animal. No religious iconography (deities, joss offerings) as props.
+- **Failure is gentle:** spin-outs, slips and losses have upbeat text, and the results screen never shames the player.
+
+---
+
+## 10. Known issues and limitations
+
+1. No audio yet (music or sound effects).
+2. Touch controls are tested only in browser emulation. They need checking on real iOS and Android devices, including multi-touch (steering and item use at the same time).
+3. Frame rate on mid-range phones isn't measured yet. Possible levers: directional shadow distance and size, tree count, MSAA (currently 2×), particle counts.
+4. Placings show "4th" (number-4 guideline).
+5. During the countdown the HUD shows "1st" until positions are first computed.
+6. Firecrackers follow the track centre line at a fixed lateral offset rather than flying freely.
+7. AI racers don't aim for item boxes or boost pads, and don't brake.
+8. All models are simple placeholder shapes from Godot primitive meshes.
+9. Portrait play is supported but cramped. Landscape is recommended.
+10. First load downloads about 10 MB compressed (the Godot engine). There is no custom loading screen yet.
+
+---
+
+## 11. Backlog (prioritised)
+
+**P0: before soft launch (target 18 Jan 2027)**
+- Real-device playtest and tuning: steering feel, AI difficulty, catch-up strength, item balance.
+- Performance pass on mid-range Android and iPhone (target 60 fps, minimum 30).
+- Audio: festive drum-and-gong music loop, engine hum, item sounds (firecracker pop, lion-dance cymbal, orange slip, Nian roar), countdown, "Huat!".
+- Art pass: proper low-poly models for the 12 riders, the kart, items and props, keeping the node conventions in 8.3.
+- Branded loading screen and favicon, plus Open Graph image and tags for share previews on WhatsApp and Facebook.
+- Fullscreen button, and an orientation prompt on phones.
+
+**P1: launch (6 Feb 2027)**
+- Second and third tracks: Petaling Street night market and Penang waterfront on Chap Goh Mei. Add a track select.
+- Grand Prix cup of 3 races with points, and an end-of-cup podium.
+- Difficulty levels (Easy, Normal, Hard), set through `rb` and AI skill.
+- Start boost: press at "Huat!" for a launch boost.
+- Time Trial with a saved ghost.
+- Shareable result card (place, time, character) for WhatsApp Status and TikTok.
+- Language options for the UI: English, Bahasa Malaysia and 中文.
+
+**P2: post-launch (to Chap Goh Mei, 20 Feb 2027)**
+- Daily challenge: a seeded race with the same rivals for everyone.
+- Chap Goh Mei finale event track or mode.
+- Local multiplayer party mode with phones as controllers.
+- Optional sponsor branding slots on karts, item boxes and the start gate.
+
+---
+
+## 12. Open questions
+
+1. Placings: keep "4th", replace it with zodiac-style labels, or show a different format? (Number-4 guideline.)
+2. Should the AI-filled roster be fixed (story order) or random (current)?
+3. Do we keep the Pig in brand or sponsor deployments for halal-sensitive partners, or offer a swap?
+4. Monetisation: none, sponsorship, or white-label licensing to brands?
+5. Analytics: what to measure (race completions, character picks, session length), and which privacy-compliant tool to use (PDPA)?

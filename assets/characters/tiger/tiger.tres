@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/tiger/tiger_rider.tscn" id="1_x27uq"]
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="2_xao42"]
+
+[resource]
+script = ExtResource("2_xao42")
+id = "tiger"
+display_name = "Tiger"
+chinese = "虎"
+head_color = Color(0.9411765, 0.5411765, 0.14117648, 1)
+kart_color = Color(0.14901961, 0.14901961, 0.14901961, 1)
+speed = 5
+accel = 2
+weight = 4
+rider_scene = ExtResource("1_x27uq")

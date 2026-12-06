@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/horse/horse_rider.tscn" id="1_d7g0i"]
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="2_vua8n"]
+
+[resource]
+script = ExtResource("2_vua8n")
+id = "horse"
+display_name = "Horse"
+chinese = "马"
+head_color = Color(0.627451, 0.38039216, 0.18039216, 1)
+kart_color = Color(0.89411765, 0.89411765, 0.89411765, 1)
+speed = 5
+rider_scene = ExtResource("1_d7g0i")

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y60hb"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.47, 0.24, 0.7, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_gtdhm"]
+inner_radius = 0.8
+outer_radius = 1.2
+
+[node name="NianRing" type="Node3D" unique_id=912314912]
+
+[node name="Ring" type="MeshInstance3D" parent="." unique_id=1923642067]
+material_override = SubResource("StandardMaterial3D_y60hb")
+mesh = SubResource("TorusMesh_gtdhm")

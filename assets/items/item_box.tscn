@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSansSC-Sub.otf" id="1_ftocl"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b2h1x"]
+albedo_color = Color(0.9647059, 0.7647059, 0.26666668, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.9647059, 0.7647059, 0.26666668, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_1citb"]
+size = Vector3(1.6, 1.6, 1.6)
+
+[node name="ItemBox" type="Node3D" unique_id=381187871]
+
+[node name="Cube" type="MeshInstance3D" parent="." unique_id=1096254278]
+material_override = SubResource("StandardMaterial3D_b2h1x")
+mesh = SubResource("BoxMesh_1citb")
+
+[node name="Fu1" type="Label3D" parent="." unique_id=1714184304]
+transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, 0, 0, 0.81)
+pixel_size = 0.009
+double_sided = false
+modulate = Color(0.7019608, 0.07058824, 0.12156863, 1)
+text = "福"
+font = ExtResource("1_ftocl")
+font_size = 96
+outline_size = 0
+
+[node name="Fu2" type="Label3D" parent="." unique_id=501464676]
+transform = Transform3D(4.371139e-08, -3.821371e-15, 1, -8.742278e-08, -1, 0, 1, -8.742278e-08, -4.371139e-08, 0.81, 0, 4.9598196e-17)
+pixel_size = 0.009
+double_sided = false
+modulate = Color(0.7019608, 0.07058824, 0.12156863, 1)
+text = "福"
+font = ExtResource("1_ftocl")
+font_size = 96
+outline_size = 0
+
+[node name="Fu3" type="Label3D" parent="." unique_id=1452771615]
+transform = Transform3D(1, -8.742278e-08, -8.742278e-08, -8.742278e-08, -1, 0, -8.742278e-08, 7.642742e-15, -1, 9.919639e-17, 0, -0.81)
+pixel_size = 0.009
+double_sided = false
+modulate = Color(0.7019608, 0.07058824, 0.12156863, 1)
+text = "福"
+font = ExtResource("1_ftocl")
+font_size = 96
+outline_size = 0
+
+[node name="Fu4" type="Label3D" parent="." unique_id=1340269107]
+transform = Transform3D(-1.1924881e-08, 1.0425061e-15, -1, -8.742278e-08, -1, 0, -1, 8.742278e-08, 1.1924881e-08, -0.81, 0, -1.4879459e-16)
+pixel_size = 0.009
+double_sided = false
+modulate = Color(0.7019608, 0.07058824, 0.12156863, 1)
+text = "福"
+font = ExtResource("1_ftocl")
+font_size = 96
+outline_size = 0

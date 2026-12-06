@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vmtpg"]
+albedo_color = Color(0.8784314, 0.08627451, 0.12156863, 1)
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.8784314, 0.08627451, 0.12156863, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_qby7j"]
+radius = 0.45
+height = 0.9
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_htcf4"]
+albedo_color = Color(0.9647059, 0.7647059, 0.26666668, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(0.9647059, 0.7647059, 0.26666668, 1)
+emission_energy_multiplier = 0.15
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_m8ftp"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.12
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_holxx"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.12
+radial_segments = 12
+
+[node name="LanternFloat" type="Node3D" unique_id=139146937]
+
+[node name="Lantern" type="MeshInstance3D" parent="." unique_id=255807994]
+transform = Transform3D(1, 0, 0, 0, 1.15, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_vmtpg")
+mesh = SubResource("SphereMesh_qby7j")
+
+[node name="CapTop" type="MeshInstance3D" parent="." unique_id=581082959]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+material_override = SubResource("StandardMaterial3D_htcf4")
+mesh = SubResource("CylinderMesh_m8ftp")
+
+[node name="CapBottom" type="MeshInstance3D" parent="." unique_id=1747675159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 0)
+material_override = SubResource("StandardMaterial3D_htcf4")
+mesh = SubResource("CylinderMesh_holxx")

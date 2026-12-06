@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fkxwg"]
+albedo_color = Color(0.76862746, 0.08627451, 0.10980392, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_vdw3x"]
+size = Vector3(0.2, 0.18, 1)
+
+[node name="BridgeRail" type="Node3D" unique_id=991936826]
+
+[node name="Rail" type="MeshInstance3D" parent="." unique_id=985315971]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+material_override = SubResource("StandardMaterial3D_fkxwg")
+mesh = SubResource("BoxMesh_vdw3x")

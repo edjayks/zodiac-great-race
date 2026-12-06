@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_woasp"]
+albedo_color = Color(0.41960785, 0.26666668, 0.13725491, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_l62kp"]
+top_radius = 0.18
+bottom_radius = 0.28
+radial_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1oa1o"]
+albedo_color = Color(0.9411765, 0.627451, 0.7529412, 1)
+roughness = 0.75
+
+[sub_resource type="SphereMesh" id="SphereMesh_lwoux"]
+radius = 1.0
+height = 2.0
+radial_segments = 10
+rings = 5
+
+[node name="TreeBlossom" type="Node3D" unique_id=974086941]
+
+[node name="Trunk" type="MeshInstance3D" parent="." unique_id=176600453]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+material_override = SubResource("StandardMaterial3D_woasp")
+mesh = SubResource("CylinderMesh_l62kp")
+
+[node name="Canopy" type="MeshInstance3D" parent="." unique_id=1504503408]
+transform = Transform3D(2.1, 0, 0, 0, 1.9, 0, 0, 0, 2.1, 0, 3.3, 0)
+material_override = SubResource("StandardMaterial3D_1oa1o")
+mesh = SubResource("SphereMesh_lwoux")

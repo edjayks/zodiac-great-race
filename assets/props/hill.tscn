@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3q3vi"]
+albedo_color = Color(0.43529412, 0.56078434, 0.41568628, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_imfrk"]
+top_radius = 0.05
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 7
+
+[node name="Hill" type="Node3D" unique_id=504538407]
+
+[node name="Cone" type="MeshInstance3D" parent="." unique_id=46298291]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+material_override = SubResource("StandardMaterial3D_3q3vi")
+mesh = SubResource("CylinderMesh_imfrk")

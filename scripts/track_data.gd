@@ -1,0 +1,31 @@
+class_name TrackData
+extends Resource
+## Layout of one course. The road, curbs, river and pads are generated from this at runtime;
+## props (trees, lanterns, pagodas, gate, bridge parts, hills) come from assets/props/.
+
+@export var display_name := "River Crossing"
+## Closed Catmull-Rom loop in metres (x, z). Sample 0 is the start line; racers drive towards point 1.
+@export var control_points := PackedVector2Array()
+@export var road_half_width := 10.0
+@export var world_size := Vector2(280, 195)
+@export var laps := 3
+
+@export_group("River")
+@export var river_z := 92.0
+@export var river_amplitude := 7.0
+@export var river_wavelength := 36.0
+@export var river_half_width := 6.0
+
+@export_group("Gameplay objects")
+## Positions along the lap (0-1) of each row of item boxes, and the sideways offsets of boxes in a row.
+@export var item_box_rows := PackedFloat32Array([0.14, 0.46, 0.78])
+@export var item_box_lanes := PackedFloat32Array([-4.6, 0.0, 4.6])
+## Positions along the lap (0-1) of boost pads.
+@export var boost_pads := PackedFloat32Array([0.25, 0.62])
+
+@export_group("Scenery")
+@export var tree_count := 420
+@export var scenery_seed := 2027
+@export var lantern_spacing := 22
+@export var pagoda_spots := PackedVector2Array()
+@export var hill_count := 26

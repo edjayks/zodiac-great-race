@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/monkey/monkey_rider.tscn" id="1_m00ma"]
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="2_46uca"]
+
+[resource]
+script = ExtResource("2_46uca")
+id = "monkey"
+display_name = "Monkey"
+chinese = "猴"
+head_color = Color(0.7254902, 0.46666667, 0.22745098, 1)
+kart_color = Color(0.09803922, 0.627451, 0.65882355, 1)
+accel = 4
+handling = 5
+weight = 2
+rider_scene = ExtResource("1_m00ma")

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/rat/rat_rider.tscn" id="1_pabki"]
+[ext_resource type="Script" path="res://scripts/character_data.gd" id="2_ioqbc"]
+
+[resource]
+script = ExtResource("2_ioqbc")
+id = "rat"
+display_name = "Rat"
+chinese = "鼠"
+head_color = Color(0.6039216, 0.6117647, 0.67058825, 1)
+kart_color = Color(0.18431373, 0.49803922, 0.76862746, 1)
+speed = 2
+accel = 5
+handling = 5
+weight = 1
+rider_scene = ExtResource("1_pabki")

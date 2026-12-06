@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/track_data.gd" id="1_h5o7k"]
+
+[resource]
+script = ExtResource("1_h5o7k")
+control_points = PackedVector2Array(42, 150, 33, 105, 47, 62, 88, 38, 135, 52, 165, 33, 215, 30, 256, 56, 260, 105, 230, 133, 188, 119, 150, 131, 138, 165, 95, 176)
+item_box_rows = PackedFloat32Array(0.14, 0.46, 0.78)
+item_box_lanes = PackedFloat32Array(-4.6, 0, 4.6)
+boost_pads = PackedFloat32Array(0.25, 0.62)
+pagoda_spots = PackedVector2Array(80, 112, 200, 70, 10, 190, 270, 175)

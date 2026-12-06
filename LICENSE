@@ -1,0 +1,12 @@
+Copyright (c) 2026 Mong Kok Seong. All rights reserved.
+
+This repository contains the source code, models and other assets of
+"Zodiac Great Race: Goat Edition". You may view the code on GitHub and
+play the game at its official link. You may not copy, modify, distribute,
+rehost, or use any part of it, including the characters, names and
+artwork, without prior written permission from the copyright holder.
+
+Third-party components keep their own licences:
+- Godot Engine: MIT License (godotengine.org/license)
+- Lilita One and Noto Sans SC fonts: SIL Open Font License 1.1
+  (see assets/fonts/)
