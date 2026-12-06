@@ -1,0 +1,455 @@
+{
+ "_note": "New Year greetings (新年祝贺) shown when the player drives through a 福 box. zh = Chinese, py = pinyin, en = English.",
+ "greetings": [
+  {
+   "zh": "恭喜发财",
+   "py": "gōng xǐ fā cái",
+   "en": "Wishing you prosperity"
+  },
+  {
+   "zh": "新年快乐",
+   "py": "xīn nián kuài lè",
+   "en": "Happy New Year"
+  },
+  {
+   "zh": "羊年大吉",
+   "py": "yáng nián dà jí",
+   "en": "Great luck in the Year of the Goat"
+  },
+  {
+   "zh": "三羊开泰",
+   "py": "sān yáng kāi tài",
+   "en": "Three goats open the way to good fortune"
+  },
+  {
+   "zh": "喜气洋洋",
+   "py": "xǐ qì yáng yáng",
+   "en": "Brimming with joy"
+  },
+  {
+   "zh": "吉羊如意",
+   "py": "jí yáng rú yì",
+   "en": "Lucky goat, may all go as you wish"
+  },
+  {
+   "zh": "万事如意",
+   "py": "wàn shì rú yì",
+   "en": "May everything go as you wish"
+  },
+  {
+   "zh": "大吉大利",
+   "py": "dà jí dà lì",
+   "en": "Great luck and great gains"
+  },
+  {
+   "zh": "年年有余",
+   "py": "nián nián yǒu yú",
+   "en": "Abundance year after year"
+  },
+  {
+   "zh": "心想事成",
+   "py": "xīn xiǎng shì chéng",
+   "en": "May your wishes come true"
+  },
+  {
+   "zh": "身体健康",
+   "py": "shēn tǐ jiàn kāng",
+   "en": "Wishing you good health"
+  },
+  {
+   "zh": "步步高升",
+   "py": "bù bù gāo shēng",
+   "en": "Rise higher with every step"
+  },
+  {
+   "zh": "财源广进",
+   "py": "cái yuán guǎng jìn",
+   "en": "May wealth pour in from every side"
+  },
+  {
+   "zh": "吉祥如意",
+   "py": "jí xiáng rú yì",
+   "en": "Good fortune, just as you wish"
+  },
+  {
+   "zh": "五福临门",
+   "py": "wǔ fú lín mén",
+   "en": "The five blessings arrive at your door"
+  },
+  {
+   "zh": "金玉满堂",
+   "py": "jīn yù mǎn táng",
+   "en": "A house full of gold and jade"
+  },
+  {
+   "zh": "招财进宝",
+   "py": "zhāo cái jìn bǎo",
+   "en": "Welcome in wealth and treasure"
+  },
+  {
+   "zh": "一帆风顺",
+   "py": "yì fān fēng shùn",
+   "en": "Smooth sailing all the way"
+  },
+  {
+   "zh": "岁岁平安",
+   "py": "suì suì píng ān",
+   "en": "Peace year after year"
+  },
+  {
+   "zh": "阖家欢乐",
+   "py": "hé jiā huān lè",
+   "en": "Joy to the whole family"
+  },
+  {
+   "zh": "福星高照",
+   "py": "fú xīng gāo zhào",
+   "en": "The star of fortune shines on you"
+  },
+  {
+   "zh": "鸿运当头",
+   "py": "hóng yùn dāng tóu",
+   "en": "Great luck is right above you"
+  },
+  {
+   "zh": "龙马精神",
+   "py": "lóng mǎ jīng shén",
+   "en": "The energy of a dragon-horse"
+  },
+  {
+   "zh": "笑口常开",
+   "py": "xiào kǒu cháng kāi",
+   "en": "Keep smiling all year"
+  },
+  {
+   "zh": "生意兴隆",
+   "py": "shēng yì xīng lóng",
+   "en": "May your business thrive"
+  },
+  {
+   "zh": "学业进步",
+   "py": "xué yè jìn bù",
+   "en": "Great progress in your studies"
+  },
+  {
+   "zh": "工作顺利",
+   "py": "gōng zuò shùn lì",
+   "en": "Smooth success at work"
+  },
+  {
+   "zh": "万事亨通",
+   "py": "wàn shì hēng tōng",
+   "en": "Everything flows smoothly"
+  },
+  {
+   "zh": "花开富贵",
+   "py": "huā kāi fù guì",
+   "en": "Wealth and honour in full bloom"
+  },
+  {
+   "zh": "富贵吉祥",
+   "py": "fù guì jí xiáng",
+   "en": "Riches and good fortune"
+  },
+  {
+   "zh": "喜事连连",
+   "py": "xǐ shì lián lián",
+   "en": "One happy event after another"
+  },
+  {
+   "zh": "好运连连",
+   "py": "hǎo yùn lián lián",
+   "en": "Good luck, again and again"
+  },
+  {
+   "zh": "事事顺心",
+   "py": "shì shì shùn xīn",
+   "en": "May everything please your heart"
+  },
+  {
+   "zh": "平安喜乐",
+   "py": "píng ān xǐ lè",
+   "en": "Peace and happiness"
+  },
+  {
+   "zh": "福寿双全",
+   "py": "fú shòu shuāng quán",
+   "en": "Both good fortune and long life"
+  },
+  {
+   "zh": "寿比南山",
+   "py": "shòu bǐ nán shān",
+   "en": "Long life, like the southern mountains"
+  },
+  {
+   "zh": "青春常驻",
+   "py": "qīng chūn cháng zhù",
+   "en": "Stay young forever"
+  },
+  {
+   "zh": "美梦成真",
+   "py": "měi mèng chéng zhēn",
+   "en": "May your dreams come true"
+  },
+  {
+   "zh": "前程似锦",
+   "py": "qián chéng sì jǐn",
+   "en": "A future as bright as brocade"
+  },
+  {
+   "zh": "大展宏图",
+   "py": "dà zhǎn hóng tú",
+   "en": "Bring your big plans to life"
+  },
+  {
+   "zh": "马到成功",
+   "py": "mǎ dào chéng gōng",
+   "en": "Success the moment you arrive"
+  },
+  {
+   "zh": "一本万利",
+   "py": "yì běn wàn lì",
+   "en": "Small start, huge rewards"
+  },
+  {
+   "zh": "日进斗金",
+   "py": "rì jìn dǒu jīn",
+   "en": "A fortune earned every day"
+  },
+  {
+   "zh": "财运亨通",
+   "py": "cái yùn hēng tōng",
+   "en": "Wealth flows your way"
+  },
+  {
+   "zh": "金银满屋",
+   "py": "jīn yín mǎn wū",
+   "en": "A home full of gold and silver"
+  },
+  {
+   "zh": "春风得意",
+   "py": "chūn fēng dé yì",
+   "en": "Riding the spring breeze to success"
+  },
+  {
+   "zh": "万象更新",
+   "py": "wàn xiàng gēng xīn",
+   "en": "Everything is made new"
+  },
+  {
+   "zh": "辞旧迎新",
+   "py": "cí jiù yíng xīn",
+   "en": "Out with the old, in with the new"
+  },
+  {
+   "zh": "国泰民安",
+   "py": "guó tài mín ān",
+   "en": "Peace and prosperity for all"
+  },
+  {
+   "zh": "风调雨顺",
+   "py": "fēng tiáo yǔ shùn",
+   "en": "Kind weather all year round"
+  },
+  {
+   "zh": "五谷丰登",
+   "py": "wǔ gǔ fēng dēng",
+   "en": "A bumper harvest"
+  },
+  {
+   "zh": "六六大顺",
+   "py": "liù liù dà shùn",
+   "en": "Everything goes perfectly smoothly"
+  },
+  {
+   "zh": "八方来财",
+   "py": "bā fāng lái cái",
+   "en": "Wealth from all eight directions"
+  },
+  {
+   "zh": "十全十美",
+   "py": "shí quán shí měi",
+   "en": "Perfect in every way"
+  },
+  {
+   "zh": "千事吉祥",
+   "py": "qiān shì jí xiáng",
+   "en": "A thousand lucky things"
+  },
+  {
+   "zh": "万事大吉",
+   "py": "wàn shì dà jí",
+   "en": "All is well"
+  },
+  {
+   "zh": "喜上眉梢",
+   "py": "xǐ shàng méi shāo",
+   "en": "Joy written all over your face"
+  },
+  {
+   "zh": "合家团圆",
+   "py": "hé jiā tuán yuán",
+   "en": "The whole family together"
+  },
+  {
+   "zh": "团团圆圆",
+   "py": "tuán tuán yuán yuán",
+   "en": "Together as one"
+  },
+  {
+   "zh": "恭贺新禧",
+   "py": "gōng hè xīn xǐ",
+   "en": "Respectful wishes for the New Year"
+  },
+  {
+   "zh": "新春大吉",
+   "py": "xīn chūn dà jí",
+   "en": "Great luck this spring"
+  },
+  {
+   "zh": "新春快乐",
+   "py": "xīn chūn kuài lè",
+   "en": "Happy Spring Festival"
+  },
+  {
+   "zh": "迎春接福",
+   "py": "yíng chūn jiē fú",
+   "en": "Welcome spring, receive blessings"
+  },
+  {
+   "zh": "春回大地",
+   "py": "chūn huí dà dì",
+   "en": "Spring returns to the land"
+  },
+  {
+   "zh": "紫气东来",
+   "py": "zǐ qì dōng lái",
+   "en": "Lucky purple clouds from the east"
+  },
+  {
+   "zh": "吉星高照",
+   "py": "jí xīng gāo zhào",
+   "en": "Your lucky star shines bright"
+  },
+  {
+   "zh": "瑞气盈门",
+   "py": "ruì qì yíng mén",
+   "en": "Good omens fill your home"
+  },
+  {
+   "zh": "福满人间",
+   "py": "fú mǎn rén jiān",
+   "en": "Blessings fill the world"
+  },
+  {
+   "zh": "鸿福齐天",
+   "py": "hóng fú qí tiān",
+   "en": "Blessings as high as the sky"
+  },
+  {
+   "zh": "财运滚滚",
+   "py": "cái yùn gǔn gǔn",
+   "en": "Wealth keeps rolling in"
+  },
+  {
+   "zh": "好事成双",
+   "py": "hǎo shì chéng shuāng",
+   "en": "Good things come in pairs"
+  },
+  {
+   "zh": "事业有成",
+   "py": "shì yè yǒu chéng",
+   "en": "Success in all you do"
+  },
+  {
+   "zh": "健康长寿",
+   "py": "jiàn kāng cháng shòu",
+   "en": "Health and a long life"
+  },
+  {
+   "zh": "幸福美满",
+   "py": "xìng fú měi mǎn",
+   "en": "Happiness and fulfilment"
+  },
+  {
+   "zh": "年年高升",
+   "py": "nián nián gāo shēng",
+   "en": "Higher every year"
+  },
+  {
+   "zh": "蒸蒸日上",
+   "py": "zhēng zhēng rì shàng",
+   "en": "Better and better every day"
+  },
+  {
+   "zh": "吉祥安康",
+   "py": "jí xiáng ān kāng",
+   "en": "Good fortune, peace and health"
+  },
+  {
+   "zh": "满载而归",
+   "py": "mǎn zài ér guī",
+   "en": "Come home with arms full"
+  },
+  {
+   "zh": "一马当先",
+   "py": "yì mǎ dāng xiān",
+   "en": "Take the lead"
+  },
+  {
+   "zh": "勇往直前",
+   "py": "yǒng wǎng zhí qián",
+   "en": "Charge straight ahead"
+  },
+  {
+   "zh": "旗开得胜",
+   "py": "qí kāi dé shèng",
+   "en": "Win from the very start"
+  },
+  {
+   "zh": "羊年行大运",
+   "py": "yáng nián xíng dà yùn",
+   "en": "Big luck in the Year of the Goat"
+  },
+  {
+   "zh": "羊年吉祥",
+   "py": "yáng nián jí xiáng",
+   "en": "Good fortune in the Year of the Goat"
+  },
+  {
+   "zh": "羊年如意",
+   "py": "yáng nián rú yì",
+   "en": "May the Goat year go just as you wish"
+  },
+  {
+   "zh": "吉羊献瑞",
+   "py": "jí yáng xiàn ruì",
+   "en": "The lucky goat brings good omens"
+  },
+  {
+   "zh": "金羊纳福",
+   "py": "jīn yáng nà fú",
+   "en": "The golden goat welcomes blessings"
+  },
+  {
+   "zh": "火红羊年",
+   "py": "huǒ hóng yáng nián",
+   "en": "A fiery red Year of the Goat"
+  },
+  {
+   "zh": "恭喜恭喜",
+   "py": "gōng xǐ gōng xǐ",
+   "en": "Congratulations!"
+  },
+  {
+   "zh": "春满人间",
+   "py": "chūn mǎn rén jiān",
+   "en": "Spring fills the world"
+  },
+  {
+   "zh": "年年如意",
+   "py": "nián nián rú yì",
+   "en": "Just as you wish, year after year"
+  }
+ ]
+}

@@ -26,6 +26,11 @@ var toast_l: Label
 var big_l: Label
 var portrait_l: Label
 var toast_tw: Tween
+var greet_box: VBoxContainer
+var greet_zh: Label
+var greet_py: Label
+var greet_en: Label
+var greet_tw: Tween
 var big_tw: Tween
 
 var menu: PanelContainer
@@ -320,6 +325,34 @@ func _build_race() -> void:
 	toast_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	race_ui.add_child(toast_l)
 	_anchor(toast_l, 0, 0, 1, 0, 40, 132, -40, 200)
+	greet_box = VBoxContainer.new()
+	greet_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	greet_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	greet_box.add_theme_constant_override("separation", 0)
+	race_ui.add_child(greet_box)
+	_anchor(greet_box, 0, 0.16, 1, 0.6, 20, 0, -20, 0)
+	greet_zh = Label.new()
+	var gs := LabelSettings.new()
+	gs.font = main.font_brush
+	gs.font_size = 104
+	gs.font_color = GOLD
+	gs.outline_size = 18
+	gs.outline_color = DEEP
+	gs.shadow_size = 10
+	gs.shadow_color = Color(0, 0, 0, 0.35)
+	gs.shadow_offset = Vector2(0, 5)
+	greet_zh.label_settings = gs
+	greet_zh.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	greet_zh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	greet_box.add_child(greet_zh)
+	greet_py = _label("", 22, false, INK, 7)
+	greet_py.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	greet_box.add_child(greet_py)
+	greet_en = _label("", 26, true, GOLD, 9)
+	greet_en.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	greet_en.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	greet_box.add_child(greet_en)
+	greet_box.modulate.a = 0.0
 	portrait_l = _label("Turn your phone sideways for a wider view", 20, false, GOLD, 8)
 	portrait_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	portrait_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -532,6 +565,7 @@ func show_menu() -> void:
 	result.visible = false
 	pausep.visible = false
 	big_l.text = ""
+	hide_greet()
 	steer_touch = 0.0
 	pad_index = -1
 
@@ -542,6 +576,7 @@ func show_race() -> void:
 	result.visible = false
 	pausep.visible = false
 	toast_l.text = ""
+	hide_greet()
 
 
 func show_pause(on: bool) -> void:
@@ -588,6 +623,30 @@ func toast(m: String) -> void:
 	toast_tw = create_tween()
 	toast_tw.tween_interval(1.7)
 	toast_tw.tween_property(toast_l, "modulate:a", 0.0, 0.3)
+
+
+## Pops a New Year greeting up in the middle of the screen for a few seconds.
+func greet(g: Dictionary) -> void:
+	greet_zh.text = g.get("zh", "")
+	greet_py.text = g.get("py", "")
+	greet_en.text = g.get("en", "")
+	if greet_tw:
+		greet_tw.kill()
+	greet_box.pivot_offset = greet_box.size / 2
+	greet_box.scale = Vector2(0.7, 0.7)
+	greet_box.modulate.a = 0.0
+	greet_tw = create_tween()
+	greet_tw.set_parallel(true)
+	greet_tw.tween_property(greet_box, "modulate:a", 1.0, 0.18)
+	greet_tw.tween_property(greet_box, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	greet_tw.chain().tween_interval(2.3)
+	greet_tw.chain().tween_property(greet_box, "modulate:a", 0.0, 0.45)
+
+
+func hide_greet() -> void:
+	if greet_tw:
+		greet_tw.kill()
+	greet_box.modulate.a = 0.0
 
 
 func big(m: String, hide_after: float) -> void:

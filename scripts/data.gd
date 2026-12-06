@@ -39,8 +39,12 @@ const SCENES := {
 	"bridge_post": "res://assets/props/bridge_post.tscn",
 	"bridge_rail": "res://assets/props/bridge_rail.tscn",
 	"hill": "res://assets/props/hill.tscn",
+	"couplet_gate": "res://assets/props/couplet_gate.tscn",
 }
 const ENVIRONMENT := "res://assets/environment/festival_day.tres"
+## Text content. Any Chinese character added here must also be in the font subsets (see tools/subset_fonts.py).
+const GREETINGS := "res://assets/text/greetings.json"   # 新年祝贺: shown when the player hits a 福 box
+const COUPLETS := "res://assets/text/couplets.json"     # 新年对联: shown on the archways over the track
 
 static var ITEMS: Array = ["boost", "fire", "orange", "shield", "lantern", "nian"]
 
@@ -60,6 +64,18 @@ static func scene(key: String) -> PackedScene:
 	if not _cache.has(key):
 		_cache[key] = load(SCENES[key])
 	return _cache[key]
+
+
+static func load_json_list(path: String, key: String) -> Array:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("Cannot open " + path)
+		return []
+	var d = JSON.parse_string(f.get_as_text())
+	if d is Dictionary and d.has(key):
+		return d[key]
+	push_error("Bad JSON in " + path)
+	return []
 
 
 static func load_characters() -> Array:

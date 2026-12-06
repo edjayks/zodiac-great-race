@@ -18,7 +18,10 @@ assets/
   tracks/            Track layouts (river_crossing.tres)
   fx/                Particle effects
   environment/       Sky, light and fog settings
-  fonts/             Lilita One + a Noto Sans SC subset (with OFL licences)
+  text/              New Year greetings (greetings.json) and spring couplets (couplets.json)
+  fonts/             Lilita One, Noto Sans SC subset, Ma Shan Zheng subset (with OFL licences)
+web/shell.html  The branded loading page used by the web export
+tools/          Helper scripts (subset_fonts.py rebuilds the Chinese font subsets)
 build/web/      The exported web build. A GitHub Actions workflow publishes it to GitHub Pages.
 .github/workflows/pages.yml   The Pages deploy workflow (uploads build/web/; does not run Godot).
 design/PRD.md   Product requirements: the source of truth for the game's design.
@@ -63,6 +66,10 @@ git push -u origin main
 
 Then turn on Pages: on github.com open the repository's **Settings ▸ Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**. The next push that changes `build/web/` deploys the game, or run the workflow by hand from the **Actions** tab. The game appears at `https://<your-username>.github.io/<repo-name>/` once the run finishes.
 
+## Changing Chinese text
+
+Greetings and couplets live in `assets/text/`. The fonts only contain the Chinese characters the game uses, so after adding new text, run `tools/subset_fonts.py` (instructions inside) or the new characters will show as boxes in the browser.
+
 ## Test without playing
 
 Run the game with the environment variable `ZGR_AUTOPILOT=1`. The AI drives your kart, the race starts straight away, and the finish place and time print to the console:
@@ -71,7 +78,9 @@ Run the game with the environment variable `ZGR_AUTOPILOT=1`. The AI drives your
 ZGR_AUTOPILOT=1 godot --headless --fixed-fps 60 --quit-after 6000
 ```
 
+In a browser, add `?autopilot` to the game's URL to watch the AI drive your kart.
+
 ## Credits and licences
 
-- Fonts: Lilita One (Juan Montoreano) and Noto Sans CJK SC (Adobe/Google, subset), both under the SIL Open Font License 1.1. See `assets/fonts/`.
+- Fonts: Lilita One (Juan Montoreano), Noto Sans CJK SC (Adobe/Google, subset) and Ma Shan Zheng (The Ma Shan Zheng Project Authors, subset), all under the SIL Open Font License 1.1. See `assets/fonts/`.
 - Engine: Godot Engine (MIT).

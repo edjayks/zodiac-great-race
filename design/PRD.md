@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Playable prototype (v0.2, single player, 1 track) |
+| Status | Playable prototype (v0.3, single player, 1 track) |
 | Engine | Godot 4.7.2, Compatibility renderer, Web (HTML5) export |
 | Target release | Soft launch 18–22 Jan 2027 · Lunar New Year 6 Feb 2027 · Chap Goh Mei finale 20 Feb 2027 |
 | Last updated | 6 Dec 2026 |
@@ -100,6 +100,7 @@ When a racer is hit, it spins out (speed decays with factor 0.2 per second, no c
 - Item boxes: gold cubes with **福** hung upside down on every side (倒 "upside down" sounds like 到 "arrives", so the fortune arrives). The track has 3 rows of 3 boxes, at 14%, 46% and 78% of the lap.
 - Pickup radius 2.6 m. A box respawns after 3 s. You can hold only one item.
 - When the player picks up an item, the HUD slot spins through the icons for 1 s before the item is decided.
+- When the player drives through a box, a **New Year greeting (新年祝贺)** pops up in the middle of the screen for about 3 s: the Chinese phrase in brush calligraphy, with pinyin and an English meaning underneath. The game cycles through all 90 greetings in `assets/text/greetings.json` in random order before repeating any. It shows greetings for the player only, not AI racers, and only when the box is active.
 - Boost pads: gold chevrons at 25% and 62% of the lap. Driving over one gives at least 0.9 s of boost.
 
 ---
@@ -174,6 +175,7 @@ Defined in `assets/tracks/river_crossing.tres` (`TrackData`).
 - Road half-width 10 m, with red/white curbs (1.5 m) and a dashed yellow centre line.
 - **River:** runs east–west along z = 92 + 7·sin(x/36), half-width 6 m, with sandy banks. The road crosses it twice on **wooden bridges**: the road rises 0.9 m, has plank colouring, and red rails on posts.
 - **Start/finish:** a checkered line at sample 0 and the red **起点 START** gate.
+- **Couplet archways:** 5 red archways over the road at 5%, 31%, 53%, 69% and 90% of the lap (`TrackData.couplet_gates`; moved forward automatically if one would land on a bridge). Each shows a **spring couplet (新年对联)** in gold brush calligraphy: the upper line (上联) on the right board as you drive towards it, the lower line (下联) on the left board, and the banner (横批) across the top. Every race picks a fresh random set from the 68 couplets in `assets/text/couplets.json`, with no repeats within a race.
 - Scenery: lantern posts every 22 samples on both sides, 420 trees (blossom 34%, mandarin 21%, green 45%) kept clear of the road and river, 26 distant hills, and pagodas at up to 4 spots.
 - Lighting: a warm late-afternoon sun with 80 m shadows, a procedural sky, and light fog (`assets/environment/festival_day.tres`).
 
@@ -183,12 +185,13 @@ Defined in `assets/tracks/river_crossing.tres` (`TrackData`).
 
 | Screen | Contents |
 |---|---|
+| **Loading (web)** | Custom HTML page (`web/shell.html`) in place of Godot's splash. Deep red background, two swaying lanterns, the "Zodiac Great Race" title (Lilita One from Google Fonts, falling back to a system font offline), "Goat Edition · 羊年大吉 2027", a gold progress bar with a percentage, then "Starting engines…". It fades out once the game starts. The Godot boot splash image is turned off (`application/boot_splash/show_image=false`), so the in-game boot shows only the deep red background. |
 | **Menu** | Left panel (full width when the screen is narrower than 760 px) over a live AI demo race following the Goat. Shows the title, subtitle, a 4-column grid of 12 character buttons (3 columns under 520 px), the selected character's stat bars and special, the **Race as …** button, how to play, and the item list with icons. |
-| **Race HUD** | Top left: place ("1st") with "/8" and "Lap n/3 · m:ss.ss". Top right: minimap (river, track, racer dots, player in gold) and pause button. Bottom left: steering bar (touch only). Bottom right: Raft meter and item slot. Bottom centre: keyboard hints (non-touch only). Toasts appear top centre; countdown and finish text appear large in the centre. On a touch device held in portrait, a "Turn your phone sideways" hint shows. |
+| **Race HUD** | Top left: place ("1st") with "/8" and "Lap n/3 · m:ss.ss". Top right: minimap (river, track, racer dots, player in gold) and pause button. Bottom left: steering bar (touch only). Bottom right: Raft meter and item slot. Bottom centre: keyboard hints (non-touch only). Toasts appear top centre; countdown and finish text appear large in the centre, and New Year greetings pop up in the upper middle. On a touch device held in portrait, a "Turn your phone sideways" hint shows. |
 | **Results** | Shown 1.4 s after the player finishes and refreshed every 0.4 s. Title: "Huat ah! You won!", "2nd place, on the podium!" or "You finished 5th". Then the time, best time and new-best flag, then the table of all racers (unfinished show "racing…"). Buttons: **Race again** and **Change racer**. |
 | **Pause** | Resume, Quit to menu. |
 
-Visual style: lacquer red #b3121f, deep red #5c0810, gold #f6c344, cream #fff7e6. Fonts: **Lilita One** for display text (falls back to the CJK font for Chinese), **Noto Sans SC subset** for body text and all Chinese characters.
+Visual style: lacquer red #b3121f, deep red #5c0810, gold #f6c344, cream #fff7e6. Fonts: **Lilita One** for display text (falls back to the CJK font for Chinese), **Noto Sans SC subset** for body text, name tags and pinyin, and **Ma Shan Zheng subset** (brush calligraphy) for greetings and couplets.
 
 Best time per character is saved in `user://best.cfg` (IndexedDB on the web).
 
@@ -204,7 +207,8 @@ Best time per character is saved in `user://best.cfg` (IndexedDB on the web).
 | `scripts/kart.gd` (`Kart`) | One racer. Physics on the ground plane (x, z), track locating and lap counting, AI steering, and instancing its model from assets. |
 | `scripts/track.gd` (`Track`) | Builds a course from a `TrackData`: samples the spline, builds road, curb, river, start-line and pad meshes, places props (MultiMesh `scatter()` for repeated props, instancing for unique ones). Provides `locate()`, `ry()` and `min_dist()`. |
 | `scripts/hud.gd` | All 2D UI built in code: HUD, touch input, menu, results, pause. Includes the custom-drawn `Minimap`, `SteerPad` and `ItemSlot` controls. |
-| `scripts/data.gd` (`Data`) | Content registry: character list (menu order), featured character, track path, scene paths, item names and descriptions. |
+| `scripts/data.gd` (`Data`) | Content registry: character list (menu order), featured character, track path, scene paths, text file paths, item names and descriptions. Also has `load_json_list()`. |
+| `scripts/couplet_gate.gd` | Script on `couplet_gate.tscn`. `set_couplet()` writes a couplet onto the archway, laying the side lines out vertically and shrinking the text to fit long lines. |
 | `scripts/character_data.gd` (`CharacterData`) | Resource type for a character. |
 | `scripts/track_data.gd` (`TrackData`) | Resource type for a track layout. |
 
@@ -231,6 +235,9 @@ General rules:
 | `assets/fx/burst.tscn` | A one-shot CPUParticles3D root whose mesh material uses vertex colour, so the code can tint it with `color`. |
 | `assets/props/*.tscn` | Props drawn with `scatter()` (trees, lantern post, bridge post and rail, hill) must contain **only MeshInstance3D nodes** (any nesting). No scripts, lights or particles, because `scatter()` turns each mesh into a MultiMesh. `start_gate.tscn` and `pagoda.tscn` are instanced, so they may contain anything. The start gate spans X with the road running along Z. |
 | `assets/tracks/*.tres` | `TrackData`. Sample 0 is the start line, and racers drive towards control point 1. |
+| `assets/props/couplet_gate.tscn` | Instanced (not scattered). Must keep Label3D nodes `UpperText`, `LowerText`, `BannerText` and the `couplet_gate.gd` script. Built for a 10 m road half-width (posts at ±12.2 m). Text faces +Z, the side racers approach from. |
+| `assets/text/greetings.json` | `{"greetings": [{"zh", "py", "en"}, …]}`: Chinese, pinyin with tone marks, English meaning. |
+| `assets/text/couplets.json` | `{"couplets": [{"upper", "lower", "banner"}, …]}`. Upper and lower must be the same length (4–9 characters). The banner is 4 characters. By convention the upper line ends on a falling tone (仄) and the lower line on a level tone (平). |
 
 ### 8.4 How to add content
 
@@ -238,15 +245,14 @@ General rules:
 - **Item:** add an id to `Data.ITEMS` and `Data.INFO`, a weight in `main.gd roll_item()`, the effect in `use_item()`, AI rules in `_ai_use()`, a HUD icon in `hud.gd ItemSlot._draw()`, and a scene in `assets/items/` registered in `Data.SCENES` if it appears in the world.
 - **Prop:** create the scene under `assets/props/` following 8.3, register it in `Data.SCENES`, and place or scatter it from `track.gd`.
 - **Track:** create a new `TrackData` `.tres`. For now, switch `Data.TRACK` to it; track selection is in the backlog.
-- **Chinese text:** the CJK font is a subset. Any new Chinese character must be added to it, or it renders as a box on the web. Rebuild the subset from Noto Sans CJK SC with every character used:
-  `pyftsubset NotoSansCJK-Bold.ttc --font-number=2 --text="<all Chinese characters used>" --unicodes="U+0020-007E,U+00B7,U+00D7,U+2022,U+2026,U+2190-2193,U+25B6,U+25C0" --output-file=assets/fonts/NotoSansSC-Sub.otf`
-  The characters used today are: 羊年大吉鼠牛虎兔龙蛇马猴鸡狗猪福起点三开泰喜气洋洋恭发财终.
+- **Greetings and couplets:** edit `assets/text/greetings.json` or `assets/text/couplets.json`, then rebuild the fonts (next point). JSON files are exported because the Web preset's include filter is `assets/text/*.json`.
+- **Chinese text:** both Chinese fonts are subsets. Any new Chinese character (in scripts, scenes, resources or the JSON text files) must be added to them, or it renders as a box on the web. Run `python3 tools/subset_fonts.py --noto <NotoSansCJK-Bold.ttc> --mashan <MaShanZheng-Regular.ttf>`. It scans the project for every Chinese character and rebuilds both subsets; its header says where to download the full fonts. About 340 characters are used today.
 
 ### 8.5 Build, test and deploy
 
 - **Run:** open `project.godot` in Godot 4.7.2 and press F5.
-- **Automated race:** `ZGR_AUTOPILOT=1 godot --headless --fixed-fps 60 --quit-after 6000` lets the AI drive the player's kart and prints `FINISH place=… time=…`. Use it after any change to physics, track or items.
-- **Web export:** Project ▸ Export ▸ Web (preset already points at `build/web/index.html`, single-threaded, release). `build/.gdignore` keeps the build out of the Godot import.
+- **Automated race:** `ZGR_AUTOPILOT=1 godot --headless --fixed-fps 60 --quit-after 6000` lets the AI drive the player's kart and prints `FINISH place=… time=…`. Use it after any change to physics, track or items. On the web, adding `?autopilot` to the URL does the same, which helps when checking visuals in a browser.
+- **Web export:** Project ▸ Export ▸ Web (preset already points at `build/web/index.html`, single-threaded, release, custom HTML shell `res://web/shell.html`, include filter `assets/text/*.json`). `build/.gdignore` keeps the build out of the Godot import.
 - **Deploy:** commit `build/web/` and push to `main` with git or GitHub Desktop (the browser uploader can't take the 40 MB `index.wasm`). Pages **Source** is set to **GitHub Actions**: the workflow uploads `build/web/` with `actions/upload-pages-artifact` and publishes it with `actions/deploy-pages`. It runs only when `build/web/` or the workflow changes; it can also be run by hand from the Actions tab.
 
 ---
@@ -273,7 +279,8 @@ General rules:
 7. AI racers don't aim for item boxes or boost pads, and don't brake.
 8. All models are simple placeholder shapes from Godot primitive meshes.
 9. Portrait play is supported but cramped. Landscape is recommended.
-10. First load downloads about 10 MB compressed (the Godot engine). There is no custom loading screen yet.
+10. First load downloads about 10 MB compressed (the Godot engine), behind the branded loading screen.
+11. The loading screen's title font comes from Google Fonts. Where that's blocked, it falls back to a system font.
 
 ---
 
@@ -284,7 +291,8 @@ General rules:
 - Performance pass on mid-range Android and iPhone (target 60 fps, minimum 30).
 - Audio: festive drum-and-gong music loop, engine hum, item sounds (firecracker pop, lion-dance cymbal, orange slip, Nian roar), countdown, "Huat!".
 - Art pass: proper low-poly models for the 12 riders, the kart, items and props, keeping the node conventions in 8.3.
-- Branded loading screen and favicon, plus Open Graph image and tags for share previews on WhatsApp and Facebook.
+- Favicon, plus Open Graph image and tags for share previews on WhatsApp and Facebook (the loading screen is done).
+- Modelling pass, one asset at a time: roadside trees and bushes (more realistic), the kart (more detail), then each zodiac rider (more detail).
 - Fullscreen button, and an orientation prompt on phones.
 
 **P1: launch (6 Feb 2027)**

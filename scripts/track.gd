@@ -17,6 +17,7 @@ var N := 0
 var SP := 1.0
 var LEN := 0.0
 var pads: Array = []
+var gates: Array = []   # couplet archways (couplet_gate.gd), filled with text by main.gd
 
 
 ## Centre line of the river (z) at a given x.
@@ -122,6 +123,7 @@ func build(d: TrackData) -> void:
 	_trees()
 	_hills()
 	_pagodas()
+	_couplet_gates()
 
 
 ## Draws many copies of a prop scene cheaply: one MultiMesh per mesh part of the scene.
@@ -373,3 +375,15 @@ func _pagodas() -> void:
 		if min_dist(c.x, c.y) < HW + 12 or absf(c.y - ry(c.x)) < RW + 8:
 			continue
 		_place(Data.scene("pagoda"), Vector3(c.x, 0, c.y))
+
+
+func _couplet_gates() -> void:
+	for f in data.couplet_gates:
+		var i := int(round(N * f)) % N
+		var guard := 0
+		while hgt[(i + 8) % N] > 0.3 or hgt[(i - 8 + N) % N] > 0.3 or hgt[i] > 0.3:
+			i = (i + 6) % N
+			guard += 1
+			if guard > 40:
+				break
+		gates.append(_place(Data.scene("couplet_gate"), _v3(pts[i], 0.0), -ang[i] - PI / 2))

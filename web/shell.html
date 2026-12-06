@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="theme-color" content="#5c0810">
+		<meta name="description" content="Zodiac Great Race: Goat Edition. A Lunar New Year kart race for the Year of the Fire Goat, 2027.">
+		<title>$GODOT_PROJECT_NAME</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+		<style>
+/* Branded loading screen for Zodiac Great Race (replaces Godot's default splash). */
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body {
+	color: #fff7e6;
+	background: #5c0810;
+	overflow: hidden;
+	touch-action: none;
+	font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+
+#status {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 14px;
+	padding: 24px;
+	text-align: center;
+	visibility: hidden;
+	background:
+		radial-gradient(circle at 50% 38%, rgba(246, 195, 68, 0.22), transparent 55%),
+		radial-gradient(circle at 50% 120%, #8f0f19, #5c0810 60%);
+	transition: opacity 0.45s ease;
+	z-index: 1;
+}
+#status.fade { opacity: 0; }
+
+.lanterns { display: flex; gap: 40px; margin-bottom: 4px; }
+.lantern { width: 46px; height: 64px; animation: sway 2.6s ease-in-out infinite alternate; transform-origin: 50% 0; }
+.lantern:nth-child(2) { animation-delay: -1.3s; }
+@keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+
+h1 {
+	margin: 0;
+	font-family: 'Lilita One', 'Arial Black', sans-serif;
+	font-weight: 400;
+	font-size: clamp(38px, 9vw, 76px);
+	line-height: 1.02;
+	color: #f6c344;
+	text-shadow: 0 4px 0 #3a0409, 0 0 26px rgba(246, 195, 68, 0.35);
+}
+.sub { margin: 0; font-size: clamp(16px, 3.6vw, 20px); font-weight: 800; }
+.sub b { color: #f6c344; }
+
+.bar {
+	width: min(440px, 78vw);
+	height: 16px;
+	margin-top: 18px;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.4);
+	border: 2px solid #f6c344;
+	overflow: hidden;
+}
+.bar i {
+	display: block;
+	height: 100%;
+	width: 0;
+	background: linear-gradient(90deg, #fff2c4, #f6c344);
+	transition: width 0.2s ease;
+}
+.bar.indeterminate i { width: 35%; animation: slide 1.1s ease-in-out infinite alternate; }
+@keyframes slide { from { margin-left: 0; } to { margin-left: 65%; } }
+#status-text { margin: 0; font-size: 15px; font-weight: 700; opacity: 0.85; min-height: 1.2em; }
+
+#status-notice {
+	display: none;
+	max-width: 520px;
+	margin-top: 12px;
+	padding: 1rem;
+	border-radius: 12px;
+	border: 2px solid #f6c344;
+	background: rgba(0, 0, 0, 0.35);
+	line-height: 1.4;
+}
+@media (prefers-reduced-motion: reduce) {
+	.lantern, .bar.indeterminate i { animation: none; }
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">Your browser does not support the canvas tag.</canvas>
+		<noscript>This game needs JavaScript turned on.</noscript>
+
+		<div id="status">
+			<div class="lanterns" aria-hidden="true">
+				<svg class="lantern" viewBox="0 0 46 64"><line x1="23" y1="0" x2="23" y2="9" stroke="#f6c344" stroke-width="2"/><rect x="13" y="8" width="20" height="5" rx="1" fill="#f6c344"/><ellipse cx="23" cy="31" rx="20" ry="18" fill="#e0161f"/><ellipse cx="23" cy="31" rx="8" ry="18" fill="none" stroke="#f6c344" stroke-opacity=".7" stroke-width="1.5"/><rect x="13" y="47" width="20" height="5" rx="1" fill="#f6c344"/><line x1="23" y1="52" x2="23" y2="63" stroke="#f6c344" stroke-width="2"/></svg>
+				<svg class="lantern" viewBox="0 0 46 64"><line x1="23" y1="0" x2="23" y2="9" stroke="#f6c344" stroke-width="2"/><rect x="13" y="8" width="20" height="5" rx="1" fill="#f6c344"/><ellipse cx="23" cy="31" rx="20" ry="18" fill="#e0161f"/><ellipse cx="23" cy="31" rx="8" ry="18" fill="none" stroke="#f6c344" stroke-opacity=".7" stroke-width="1.5"/><rect x="13" y="47" width="20" height="5" rx="1" fill="#f6c344"/><line x1="23" y1="52" x2="23" y2="63" stroke="#f6c344" stroke-width="2"/></svg>
+			</div>
+			<h1>Zodiac Great Race</h1>
+			<p class="sub"><b>Goat Edition</b> · 羊年大吉 2027</p>
+			<div class="bar indeterminate" id="status-bar"><i id="status-fill"></i></div>
+			<p id="status-text">Getting the karts ready…</p>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusBar = document.getElementById('status-bar');
+	const statusFill = document.getElementById('status-fill');
+	const statusText = document.getElementById('status-text');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			initializing = false;
+			statusOverlay.classList.add('fade');
+			setTimeout(() => statusOverlay.remove(), 500);
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		const progress = mode === 'progress';
+		statusBar.style.display = progress ? 'block' : 'none';
+		statusText.style.display = progress ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		text.split('\n').forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('Something went wrong while loading. Please refresh the page.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+
+	if (missing.length !== 0) {
+		displayFailureNotice('Sorry, this browser is missing features the game needs:\n' + missing.join('\n') + '\nPlease try an up-to-date Chrome, Safari, Edge or Firefox.');
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					const pct = Math.min(100, Math.round((current / total) * 100));
+					statusBar.classList.remove('indeterminate');
+					statusFill.style.width = pct + '%';
+					statusText.textContent = pct < 100 ? 'Loading the race… ' + pct + '%' : 'Starting engines…';
+				} else {
+					statusBar.classList.add('indeterminate');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>

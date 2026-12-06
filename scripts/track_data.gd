@@ -22,6 +22,8 @@ extends Resource
 @export var item_box_lanes := PackedFloat32Array([-4.6, 0.0, 4.6])
 ## Positions along the lap (0-1) of boost pads.
 @export var boost_pads := PackedFloat32Array([0.25, 0.62])
+## Positions along the lap (0-1) of the couplet archways. Moved forward automatically if they land on a bridge.
+@export var couplet_gates := PackedFloat32Array([0.05, 0.31, 0.53, 0.69, 0.9])
 
 @export_group("Scenery")
 @export var tree_count := 420

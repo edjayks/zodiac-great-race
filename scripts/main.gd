@@ -25,19 +25,32 @@ var hud
 var racer_root: Node3D
 var font_cjk: Font
 var font_title: Font
+var font_brush: Font   # Ma Shan Zheng brush calligraphy, for greetings and couplets
 var characters: Array = []
+var greetings: Array = []
+var couplets: Array = []
+var greet_bag: Array = []
 var featured := 7
-var autopilot := OS.has_environment("ZGR_AUTOPILOT")   # dev: lets the AI drive your kart
+var autopilot := false   # dev: the AI drives your kart (ZGR_AUTOPILOT=1, or ?autopilot in the web URL)
 
 
 func _ready() -> void:
 	randomize()
+	autopilot = OS.has_environment("ZGR_AUTOPILOT")
+	if OS.has_feature("web"):
+		autopilot = autopilot or str(JavaScriptBridge.eval("location.search")).contains("autopilot")
 	font_cjk = load("res://assets/fonts/NotoSansSC-Sub.otf")
 	var ft: FontFile = load("res://assets/fonts/LilitaOne.ttf")
 	var fb: Array[Font] = [font_cjk]
 	ft.fallbacks = fb
 	font_title = ft
+	var fbrush: FontFile = load("res://assets/fonts/MaShanZheng-Sub.ttf")
+	var fb2: Array[Font] = [font_cjk]
+	fbrush.fallbacks = fb2
+	font_brush = fbrush
 	characters = Data.load_characters()
+	greetings = Data.load_json_list(Data.GREETINGS, "greetings")
+	couplets = Data.load_json_list(Data.COUPLETS, "couplets")
 	for i in characters.size():
 		if characters[i].id == Data.FEATURED:
 			featured = i
@@ -135,6 +148,7 @@ func new_race(pa: int) -> void:
 			if r.C.id == Data.FEATURED:
 				P = r
 	order = racers.duplicate()
+	_hang_couplets()
 	_update_cam(0.0, true)
 
 
@@ -288,6 +302,8 @@ func _tick_racer(r: Kart, dt: float) -> void:
 			b["t"] = 3.0
 			b["node"].visible = false
 			burst(b["node"].position, Color("f6c344"), 14)
+			if human:
+				_greet()
 			if r.item == "" and r.roll <= 0:
 				if human:
 					r.roll = 1.0
@@ -500,6 +516,28 @@ func burst(at: Vector3, col: Color, amount: int) -> void:
 	get_tree().create_timer(1.5).timeout.connect(p.queue_free)
 
 
+# ---------- New Year text ----------
+
+## Puts a different random couplet on each archway (new set every race).
+func _hang_couplets() -> void:
+	if couplets.is_empty():
+		return
+	var pool := couplets.duplicate()
+	pool.shuffle()
+	for k in track.gates.size():
+		track.gates[k].set_couplet(pool[k % pool.size()])
+
+
+## Shows a random greeting; every greeting appears once before any repeats.
+func _greet() -> void:
+	if greetings.is_empty():
+		return
+	if greet_bag.is_empty():
+		greet_bag = greetings.duplicate()
+		greet_bag.shuffle()
+	hud.greet(greet_bag.pop_back())
+
+
 # ---------- finish ----------
 
 func _finish() -> void:
@@ -509,6 +547,7 @@ func _finish() -> void:
 	for c in [Color("f6c344"), Color("e0161f"), Color.WHITE, Color("f58a1f")]:
 		burst(P.position + Vector3.UP * 2, c, 30)
 	var pl := P.place + 1
+	hud.hide_greet()
 	hud.big("Huat!" if pl == 1 else hud.ordinal(pl), 1.3)
 	var cfg := ConfigFile.new()
 	cfg.load("user://best.cfg")
