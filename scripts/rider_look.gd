@@ -24,17 +24,24 @@ func _apply(n: Node) -> void:
 			for i in c.mesh.get_surface_count():
 				var m: Material = c.mesh.surface_get_material(i)
 				if m:
-					var look := look_for(m.resource_name)
+					var look := look_for(m.resource_name, m)
 					if look:
 						c.set_surface_override_material(i, look)
 		_apply(c)
 
 
-static func look_for(material_name: String) -> Material:
-	if _cache.has(material_name):
-		return _cache[material_name]
+static func look_for(material_name: String, base: Material = null) -> Material:
+	var key := material_name
+	if material_name in ["Satin", "Hat"] and base is BaseMaterial3D:
+		key += (base as BaseMaterial3D).albedo_color.to_html()
+	if _cache.has(key):
+		return _cache[key]
 	var m: StandardMaterial3D = null
 	match material_name:
+		"Satin", "Hat":   # the plain jackets and caps: their own colour with the silk weave's bumps
+			m = _triplanar(null, SILK_NORMAL, 0.38, 0.35)
+			if base is BaseMaterial3D:
+				m.albedo_color = (base as BaseMaterial3D).albedo_color
 		"Fur":
 			m = _triplanar(FUR_ALBEDO, FUR_NORMAL, 0.9, 0.6)
 			m.vertex_color_use_as_albedo = true
@@ -52,7 +59,7 @@ static func look_for(material_name: String) -> Material:
 			m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if m:
 		m.resource_name = material_name
-	_cache[material_name] = m
+	_cache[key] = m
 	return m
 
 

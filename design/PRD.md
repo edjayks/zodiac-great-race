@@ -291,11 +291,11 @@ General rules:
 
 ### 8.5 Art pipeline (Blender)
 
-Models that need real shapes are made in **Blender 5.3** and exported to glTF binary (`.glb`) for Godot. Done so far: trees and bushes (v0.4), the chariot kart in three themes (v0.6) and the Goat rider (v0.9). Next: the other 11 riders, one at a time.
+Models that need real shapes are made in **Blender 5.3** and exported to glTF binary (`.glb`) for Godot. Done so far: trees and bushes (v0.4), the chariot kart in three themes (v0.6), the Goat rider (v0.9) and the other 11 riders (v0.10). Next: items and the remaining props.
 
 **Rider look.** Riders are cute and always smiling, in a chibi style: a big round head with chubby cheeks, big glossy dark eyes with two sparkles, rosy cheeks, a short muzzle with an open grin and a pink tongue, soft floppy ears, and a small chubby body under the outfit. They are sculpted as smooth organic shapes with fine detail and get textures in Godot: soft fur (strand texture plus colour markings) and silk brocade for the outfits. An earlier realistic Goat (long snout, horizontal pupils) was dropped as too scary. Dev flag `?closeup` (or `ZGR_CLOSEUP=1`) frames the selected rider's face in the showroom.
 
-**Rider outfits.** 2027 is the Year of the Goat, so every rider wears a Lunar New Year outfit, and the Goat's is the grandest: an imperial red silk robe with a gold wave-pattern hem, a jade-and-gold belt, a gold cash-coin medallion, a three-layer cloud collar (云肩) with pearl drops, wide sleeves with gold cuffs, a flowing red cape, gold-ringed ram horns with red tassels, and a gold crown (金冠) with jewelled petals, a red pearl and pearl strings (步摇). The other animals get simpler festive outfits (for example a red jacket with gold trim, a hat or headband, a tassel or lantern charm), so the Goat stands out.
+**Rider outfits.** 2027 is the Year of the Goat, so every rider wears a Lunar New Year outfit, and the Goat's is the grandest: an imperial red silk robe with a gold wave-pattern hem, a jade-and-gold belt, a gold cash-coin medallion, a three-layer cloud collar (云肩) with pearl drops, wide sleeves with gold cuffs, a flowing red cape, gold-ringed ram horns with red tassels, and a gold crown (金冠) with jewelled petals, a red pearl and pearl strings (步摇). The other 11 animals (v0.10) wear a simpler outfit so the Goat stands out: a satin jacket (red; black for the Tiger, gold for the Dragon) with gold hem, collar trim, placket and frog buttons, and mostly a little red cap with a gold band, knob and tassel. Each has its sign's features: Rat (round pink-lined ears, whiskers, buck teeth, long pink tail), Ox (horns with gold rings, a gold nose ring, a forehead tuft, a tufted tail), Tiger (王 on the forehead, stripes, a ringed tail), Rabbit (long ears, buck teeth, a puff tail), Dragon (gold antlers, whiskers and brows, a mane of spikes, claws, a spiked tail), Snake (scale spots, a forked tongue, no arms, a coiled tail), Horse (upright ears, a dark mane and tail, hooves), Monkey (a bare heart-shaped face, side ears, a curled tail), Rooster (a red comb and wattles, an open beak, wing tips, tail plumes), Dog (floppy dark ears, an eye patch, a lolling tongue, a curled tail) and Pig (a snout disc, forward-flopping ears, a curly tail). All are built by one function, `cute_animal()`, from the `ANIMALS` table in `art/tools/generate_riders.py`.
 
 | Path | What it is |
 |---|---|
@@ -360,7 +360,7 @@ To change a model: open the `.blend` in Blender, edit, save, run `art/tools/expo
 5. During the countdown the HUD shows "1st" until positions are first computed.
 6. Firecrackers follow the track centre line at a fixed lateral offset rather than flying freely.
 7. AI racers don't aim for item boxes or boost pads, and don't brake.
-8. Trees, bushes, karts and the Goat rider are Blender models. The other riders, items and the other props are still simple placeholder shapes from Godot primitive meshes.
+8. Trees, bushes, karts and all 12 riders are Blender models. Items and the other props are still simple placeholder shapes from Godot primitive meshes.
 9. Portrait play is supported but cramped. Landscape is recommended.
 10. First load downloads about 10 MB compressed (the Godot engine), behind the branded loading screen.
 11. The loading screen's title font comes from Google Fonts. Where that's blocked, it falls back to a system font.
@@ -375,7 +375,7 @@ To change a model: open the `.blend` in Blender, edit, save, run `art/tools/expo
 - Audio: festive drum-and-gong music loop, engine hum, item sounds (firecracker pop, lion-dance cymbal, orange slip, Nian roar), countdown, "Huat!".
 - Art pass: proper low-poly models for the 12 riders, the kart, items and props, keeping the node conventions in 8.3.
 - Favicon, plus Open Graph image and tags for share previews on WhatsApp and Facebook (the loading screen is done).
-- Modelling pass in Blender, one asset at a time: ~~roadside trees and bushes~~ (done, v0.4), ~~the kart~~ (chariot with three themes, done, v0.6), ~~the Goat rider~~ (done, v0.9), then each other zodiac rider in a festive outfit.
+- Modelling pass in Blender, one asset at a time: ~~roadside trees and bushes~~ (done, v0.4), ~~the kart~~ (chariot with three themes, done, v0.6), ~~the Goat rider~~ (done, v0.9), ~~the other 11 riders~~ (done, v0.10), then the items and the remaining props.
 - More kart themes (ideas: Lantern Float carriage, Golden Ingot, Phoenix), possibly unlocked by finishing places.
 - Fullscreen button, and an orientation prompt on phones.
 - Graphics quality setting (High/Low): Low would use fewer trees and bushes, shorter shadows and no MSAA.
