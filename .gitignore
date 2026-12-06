@@ -1,0 +1,5 @@
+# Godot 4 cache and local files
+.godot/
+/android/
+*.tmp
+.DS_Store
