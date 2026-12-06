@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Playable prototype (v0.4, single player, 1 track) |
+| Status | Playable prototype (v0.4.1, single player, 1 track) |
 | Engine | Godot 4.7.2, Compatibility renderer, Web (HTML5) export |
 | Target release | Soft launch 18–22 Jan 2027 · Lunar New Year 6 Feb 2027 · Chap Goh Mei finale 20 Feb 2027 |
 | Last updated | 6 Dec 2026 |
@@ -265,8 +265,9 @@ Models that need real shapes are made in **Blender 5.3** and exported to glTF bi
 Modelling rules:
 
 - Units are metres, Z-up in Blender (the exporter converts to Godot's Y-up). The origin is on the ground at the base of the model.
-- Style: stylised low-poly, flat-shaded faces, plain colour materials (Principled BSDF base colour and roughness). No textures for now.
-- Triangle budgets, because hundreds are drawn at once on phones: trees up to about 1,000, bushes up to about 550. Current counts: blossom 1,004, mandarin 871, shade tree 584, green bush 240, flowering bush 520. Godot generates LODs on import for distant copies.
+- Style: stylised, faceted (flat-shaded) with a fine facet size, plain colour materials (Principled BSDF base colour and roughness). No textures for now.
+- Triangle budgets, because hundreds are drawn at once on phones: trees up to about 5,000, bushes up to about 2,800. Current counts: blossom 4,816, mandarin 4,074, shade tree 2,816, green bush 1,280, flowering bush 2,720. (v0.4 used about 1/5 of this; detail was raised 5× in v0.4.1.) Godot generates LODs on import for distant copies.
+- Every material is a separate draw call per scattered area, so keep each model to about 3–5 materials.
 - Colours follow the palette: blossom pinks #e2669a, #f08fb6, #f8c2d7; leaf greens #2a6f34 to #62ad4c; mandarin #f58a1f; flowers #d6246e and #e0281f.
 
 To change a model: open the `.blend` in Blender, edit, save, run `art/tools/export_all.sh` (or File ▸ Export ▸ glTF 2.0 with the same name into `assets/props/models/`), then open or run the project in Godot so it re-imports. To add a variant, add a new top-level object (for example `TreeGreenC`), export it, create `assets/props/tree_green_c.tscn` wrapping the `.glb` (copy an existing one), and register it in `Data.SCENES`.
@@ -295,7 +296,7 @@ To change a model: open the `.blend` in Blender, edit, save, run `art/tools/expo
 
 1. No audio yet (music or sound effects).
 2. Touch controls are tested only in browser emulation. They need checking on real iOS and Android devices, including multi-touch (steering and item use at the same time).
-3. Frame rate on mid-range phones isn't measured yet. The scenery is now about 300k triangles before LOD (trees cast shadows; bushes don't). Possible levers: `tree_count` and `bush_count`, directional shadow distance and size, MSAA (currently 2×), particle counts.
+3. Frame rate on mid-range phones isn't measured yet, and the scenery is heavy: about 1.6 million triangles in total before culling and LOD, in 106 scattered groups (about 370 draw calls before culling). Scattered scenery is split into 140 m areas (`TrackData.scatter_cell`), so areas outside the camera view are skipped and distant areas use LOD meshes. Bushes beyond 150 m aren't drawn (`bush_view_distance`), and only trees cast shadows. If phones struggle, the levers are: `tree_count` and `bush_count`, lower-detail model variants, directional shadow distance and size, MSAA (currently 2×), and merging each model's materials into vertex colours (one draw call per model). A graphics quality setting is in the backlog.
 4. Placings show "4th" (number-4 guideline).
 5. During the countdown the HUD shows "1st" until positions are first computed.
 6. Firecrackers follow the track centre line at a fixed lateral offset rather than flying freely.
@@ -317,6 +318,7 @@ To change a model: open the `.blend` in Blender, edit, save, run `art/tools/expo
 - Favicon, plus Open Graph image and tags for share previews on WhatsApp and Facebook (the loading screen is done).
 - Modelling pass in Blender, one asset at a time: ~~roadside trees and bushes~~ (done, v0.4), the kart (more detail), then each zodiac rider (more detail), starting with the Goat.
 - Fullscreen button, and an orientation prompt on phones.
+- Graphics quality setting (High/Low): Low would use fewer trees and bushes, shorter shadows and no MSAA.
 
 **P1: launch (6 Feb 2027)**
 - Second and third tracks: Petaling Street night market and Penang waterfront on Chap Goh Mei. Add a track select.

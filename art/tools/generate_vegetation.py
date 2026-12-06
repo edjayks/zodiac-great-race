@@ -107,7 +107,7 @@ def tube(name, pts, radii, sides, mat, rng):
     return obj_from_bm(bm, name, mat)
 
 
-def blob(name, center, radius, mat, rng, squash=(1.0, 1.0, 0.85), subdiv=2, jitter=0.16):
+def blob(name, center, radius, mat, rng, squash=(1.0, 1.0, 0.85), subdiv=3, jitter=0.16):
     """A lumpy, faceted foliage clump."""
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=radius)
@@ -137,10 +137,17 @@ def on_surface(rng, center, radius, squash, z_min=-0.2):
 
 # ---------- plants ----------
 
-def trunk_and_branches(rng, height, branches, spread, rise, bark, base_r=0.32, sides=6):
+def taper(r0, r1, n):
+    return [r0 + (r1 - r0) * (i / (n - 1)) ** 0.8 for i in range(n)]
+
+
+def trunk_and_branches(rng, height, branches, spread, rise, bark, base_r=0.32, sides=10, twigs=2):
     lean = Vector((rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), 0))
-    pts = bez(Vector((0, 0, 0)), Vector((0, 0, height * 0.5)) + lean * 0.3, Vector((0, 0, height)) + lean, 5)
-    parts = [tube("Trunk", pts, [base_r, base_r * 0.85, base_r * 0.72, base_r * 0.62, base_r * 0.54], sides, bark, rng)]
+    pts = bez(Vector((0, 0, 0)), Vector((0, 0, height * 0.5)) + lean * 0.3, Vector((0, 0, height)) + lean, 9)
+    radii = taper(base_r, base_r * 0.52, 9)
+    radii[0] *= 1.35                     # flared root
+    radii[1] *= 1.12
+    parts = [tube("Trunk", pts, radii, sides, bark, rng)]
     top = pts[-1]
     tips = []
     start = rng.uniform(0, TAU)
@@ -150,10 +157,17 @@ def trunk_and_branches(rng, height, branches, spread, rise, bark, base_r=0.32, s
         up = rng.uniform(*rise)
         d = Vector((math.cos(ang), math.sin(ang), 0))
         tip = top + d * L + Vector((0, 0, up))
-        bp = bez(top - Vector((0, 0, 0.25)), top + d * L * 0.35 + Vector((0, 0, up * 0.85)), tip, 4)
+        bp = bez(top - Vector((0, 0, 0.25)), top + d * L * 0.35 + Vector((0, 0, up * 0.85)), tip, 7)
         r = base_r * 0.5
-        parts.append(tube("Branch%d" % i, bp, [r, r * 0.75, r * 0.55, r * 0.38], 5, bark, rng))
+        parts.append(tube("Branch%d" % i, bp, taper(r, r * 0.3, 7), 8, bark, rng))
         tips.append(tip)
+        for t in range(twigs):
+            k = rng.uniform(0.45, 0.75)
+            root = bp[int(k * (len(bp) - 1))]
+            side = d.cross(Vector((0, 0, 1))) * (1 if t % 2 else -1)
+            twig_tip = root + (side * rng.uniform(0.5, 0.9) + d * 0.3 + Vector((0, 0, rng.uniform(0.4, 0.8))))
+            tp = bez(root, root.lerp(twig_tip, 0.5) + Vector((0, 0, 0.15)), twig_tip, 4)
+            parts.append(tube("Twig%d_%d" % (i, t), tp, taper(r * 0.42, r * 0.18, 4), 6, bark, rng))
     return parts, top, tips
 
 
@@ -171,12 +185,13 @@ def tree_blossom(seed, name):
         mid = top.lerp(tip, rng.uniform(0.45, 0.65)) + Vector((0, 0, 0.35))
         clusters.append(mid)
     clusters.append(top + Vector((0, 0, 1.5)))
+    clusters.append(top + Vector((rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6), 2.1)))
     for j, c in enumerate(clusters):
         r = rng.uniform(0.62, 0.85) if j % 2 else rng.uniform(0.8, 1.0)
         parts.append(blob("Bloom%d" % j, c + Vector((0, 0, 0.1)), r, pinks[j % 3], rng, (1.15, 1.15, 0.8), jitter=0.2))
-    for j in range(5):
+    for j in range(9):
         c = clusters[rng.randrange(len(clusters))] + Vector((rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6), rng.uniform(0.2, 0.6)))
-        parts.append(blob("Petals%d" % j, c, rng.uniform(0.25, 0.35), white if j % 2 else pinks[2], rng, (1, 1, 0.85), subdiv=1))
+        parts.append(blob("Petals%d" % j, c, rng.uniform(0.25, 0.35), white if j % 2 else pinks[2], rng, (1, 1, 0.85), subdiv=2))
     return join(parts, name)
 
 
@@ -196,9 +211,9 @@ def tree_mandarin(seed, name):
         ang = j / 5 * TAU + rng.uniform(-0.3, 0.3)
         c = core + Vector((math.cos(ang) * 0.95, math.sin(ang) * 0.95, rng.uniform(-0.45, 0.35)))
         parts.append(blob("Clump%d" % j, c, rng.uniform(0.75, 0.95), mid if j % 2 else dark, rng, (1, 1, 0.9), jitter=0.12))
-    for j in range(12):
+    for j in range(18):
         p = on_surface(rng, core, 1.48, (1.08, 1.08, 0.95), z_min=-0.4)
-        parts.append(blob("Fruit%d" % j, p, 0.19, fruit, rng, (1, 1, 0.92), subdiv=1, jitter=0.05))
+        parts.append(blob("Fruit%d" % j, p, 0.19, fruit, rng, (1, 1, 0.92), subdiv=2, jitter=0.05))
     return join(parts, name)
 
 
@@ -208,7 +223,7 @@ def tree_green(seed, name):
     bark = material("Bark Grey", "6d5a4a", 0.95)
     greens = [material("Leaf Deep", "2e7a35"), material("Leaf", "3f9440"), material("Leaf Light", "5aa646")]
     parts, top, tips = trunk_and_branches(rng, rng.uniform(2.6, 3.2), 4, (1.5, 2.1), (0.8, 1.3), bark, base_r=0.34)
-    centers = tips + [top + Vector((0, 0, 1.5))]
+    centers = tips + [top + Vector((0, 0, 1.5)), top.lerp(tips[0], 0.5).lerp(tips[1], 0.5) + Vector((0, 0, 1.1))]
     for j, c in enumerate(centers):
         parts.append(blob("Canopy%d" % j, c + Vector((0, 0, 0.25)), rng.uniform(1.15, 1.45), greens[j % 3], rng, (1.2, 1.2, 0.62)))
     return join(parts, name)
@@ -222,6 +237,7 @@ def bush_green(seed, name):
         ang = j / 3 * TAU + rng.uniform(-0.4, 0.4)
         c = Vector((math.cos(ang) * 0.45, math.sin(ang) * 0.45, 0.45 + rng.uniform(0, 0.15)))
         parts.append(blob("Leaves%d" % j, c, rng.uniform(0.55, 0.75), greens[j], rng, (1.1, 1.1, 0.8)))
+    parts.append(blob("Top", Vector((rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1), 0.85)), 0.55, greens[2], rng, (1.05, 1.05, 0.8)))
     return join(parts, name)
 
 
@@ -236,9 +252,9 @@ def bush_flowering(seed, name):
         ang = j / 3 * TAU + rng.uniform(-0.4, 0.4)
         c = Vector((math.cos(ang) * 0.4, math.sin(ang) * 0.4, 0.5 + rng.uniform(0, 0.2)))
         parts.append(blob("Leaves%d" % j, c, rng.uniform(0.55, 0.72), leaf if j % 2 else deep, rng, (1.1, 1.1, 0.85)))
-    for j in range(14):
+    for j in range(22):
         p = on_surface(rng, Vector((0, 0, 0.55)), 0.9, (1.15, 1.15, 0.85), z_min=-0.1)
-        parts.append(blob("Flowers%d" % j, p, rng.uniform(0.2, 0.28), flowers[j % 2], rng, (1, 1, 0.75), subdiv=1, jitter=0.12))
+        parts.append(blob("Flowers%d" % j, p, rng.uniform(0.16, 0.22), flowers[j % 2], rng, (1, 1, 0.75), subdiv=2, jitter=0.12))
     return join(parts, name)
 
 

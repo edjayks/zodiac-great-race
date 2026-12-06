@@ -127,26 +127,41 @@ func build(d: TrackData) -> void:
 	_couplet_gates()
 
 
-## Draws many copies of a prop scene cheaply: one MultiMesh per mesh part of the scene.
-func scatter(ps: PackedScene, xf: Array, shadows := true) -> void:
+## Draws many copies of a prop scene cheaply: one MultiMesh per mesh part of the scene, per area.
+## Copies are grouped into square areas (TrackData.scatter_cell) so whole areas behind the camera are
+## culled and distant areas use the meshes' automatic LODs.
+func scatter(ps: PackedScene, xf: Array, shadows := true, view_distance := 0.0) -> void:
 	if xf.is_empty():
 		return
 	var proto := ps.instantiate()
 	var parts: Array = []
 	_collect(proto, Transform3D.IDENTITY, parts)
-	for part in parts:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = part[0].mesh
-		mm.instance_count = xf.size()
-		for i in xf.size():
-			mm.set_instance_transform(i, xf[i] * part[1])
-		var inst := MultiMeshInstance3D.new()
-		inst.multimesh = mm
-		inst.material_override = part[0].material_override
-		if not shadows:
-			inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(inst)
+	var cell: float = data.scatter_cell if data and data.scatter_cell > 0 else 1e9
+	var cells := {}
+	for t in xf:
+		var key := Vector2i(floori(t.origin.x / cell), floori(t.origin.z / cell))
+		if not cells.has(key):
+			cells[key] = []
+		cells[key].append(t)
+	for key in cells:
+		var group: Array = cells[key]
+		for part in parts:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = part[0].mesh
+			mm.instance_count = group.size()
+			for i in group.size():
+				mm.set_instance_transform(i, group[i] * part[1])
+			var inst := MultiMeshInstance3D.new()
+			inst.multimesh = mm
+			inst.material_override = part[0].material_override
+			if not shadows:
+				inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if view_distance > 0:
+				inst.visibility_range_end = view_distance
+				inst.visibility_range_end_margin = 15.0
+				inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+			add_child(inst)
 	proto.free()
 
 
@@ -358,7 +373,8 @@ func _pick(rng: RandomNumberGenerator, mix: Dictionary) -> String:
 
 func _scatter_mix(groups: Dictionary) -> void:
 	for key in groups:
-		scatter(Data.scene(key), groups[key], key.begins_with("tree"))
+		var tree: bool = key.begins_with("tree")
+		scatter(Data.scene(key), groups[key], tree, 0.0 if tree else data.bush_view_distance)
 
 
 func _trees() -> void:
