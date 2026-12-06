@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Playable prototype (v0.4.1, single player, 1 track) |
+| Status | Playable prototype (v0.5, single player, 1 track) |
 | Engine | Godot 4.7.2, Compatibility renderer, Web (HTML5) export |
 | Target release | Soft launch 18–22 Jan 2027 · Lunar New Year 6 Feb 2027 · Chap Goh Mei finale 20 Feb 2027 |
 | Last updated | 6 Dec 2026 |
@@ -53,10 +53,12 @@ A casual 3D kart racer set during Lunar New Year 2027, the Year of the Fire Goat
 | Input | Steer | Brake | Use item | Pause |
 |---|---|---|---|---|
 | Keyboard | ← → or A/D | ↓ or S | Space, ↑ or W | P or Esc |
-| Touch | Steering bar, bottom left: the further your thumb is from the centre, the harder you turn (linear, 6% dead zone) | — | Item box, bottom right | II button, top right |
+| Touch | Steering bar, half see-through. Landscape: bottom left. Portrait: nearly full width, centred a little below the middle (70% down), with the Raft meter centred under it. Steering is **relative, like a trackpad**: where the thumb lands counts as straight ahead, and sliding left or right from there steers (full lock at 110 UI px, 4% dead zone). | — | Item box, bottom right | II button, top right |
 
 - Acceleration is automatic.
-- Steering eases towards the input at 9 units/s (full lock in about 0.11 s). Turn rate is proportional to the eased steering value, and it is constant at race speed. This was a deliberate fix for "delayed and not linear" feedback on the first prototype.
+- Player input goes through a response curve, `Kart.steer_curve(x) = sign(x)·(0.3|x| + 0.7|x|³)`, so small slides or taps turn gently and the turn builds up towards full lock (half input gives about a quarter of the turn). This follows playtest feedback asking for a trackpad-like feel with a slower initial steer.
+- Keyboard steering eases in over about 0.35 s while a key is held and snaps back at 7 units/s on release, then goes through the same curve.
+- Finally, the kart's steering eases towards the curved input at 9 units/s, and turn rate is proportional to that value, constant at race speed.
 - Leaving the browser tab or app pauses the game.
 
 ### 3.3 Kart handling (per character, stats 1–5)
@@ -276,6 +278,7 @@ To change a model: open the `.blend` in Blender, edit, save, run `art/tools/expo
 
 - **Run:** open `project.godot` in Godot 4.7.2 and press F5.
 - **Automated race:** `ZGR_AUTOPILOT=1 godot --headless --fixed-fps 60 --quit-after 6000` lets the AI drive the player's kart and prints `FINISH place=… time=…`. Use it after any change to physics, track or items. On the web, adding `?autopilot` to the URL does the same, which helps when checking visuals in a browser.
+- **Performance monitor:** add `?perf` to the web URL (or set `ZGR_PERF=1`) to show FPS, frame time, draw calls, triangles and a frame-time graph. Every frame slower than 34 ms is logged to the browser console with the game events in it (`burst`, `greeting`, `item:<type>`, `hit`, `lap`, `go`, `finish`), which points at the cause. Combine both: `?perf&autopilot`. Measure with the browser tab visible, because browsers slow down hidden tabs.
 - **Web export:** Project ▸ Export ▸ Web (preset already points at `build/web/index.html`, single-threaded, release, custom HTML shell `res://web/shell.html`, include filter `assets/text/*.json`). `build/.gdignore` keeps the build out of the Godot import.
 - **Deploy:** commit `build/web/` and push to `main` with git or GitHub Desktop (the browser uploader can't take the 40 MB `index.wasm`). Pages **Source** is set to **GitHub Actions**: the workflow uploads `build/web/` with `actions/upload-pages-artifact` and publishes it with `actions/deploy-pages`. It runs only when `build/web/` or the workflow changes; it can also be run by hand from the Actions tab.
 
@@ -296,7 +299,11 @@ To change a model: open the `.blend` in Blender, edit, save, run `art/tools/expo
 
 1. No audio yet (music or sound effects).
 2. Touch controls are tested only in browser emulation. They need checking on real iOS and Android devices, including multi-touch (steering and item use at the same time).
-3. Frame rate on mid-range phones isn't measured yet, and the scenery is heavy: about 1.6 million triangles in total before culling and LOD, in 106 scattered groups (about 370 draw calls before culling). Scattered scenery is split into 140 m areas (`TrackData.scatter_cell`), so areas outside the camera view are skipped and distant areas use LOD meshes. Bushes beyond 150 m aren't drawn (`bush_view_distance`), and only trees cast shadows. If phones struggle, the levers are: `tree_count` and `bush_count`, lower-detail model variants, directional shadow distance and size, MSAA (currently 2×), and merging each model's materials into vertex colours (one draw call per model). A graphics quality setting is in the backlog.
+3. Performance: the player reported smooth play on a phone with occasional stutters (v0.4.1). Fixes in v0.5:
+   - **Warm-up at load** (`main._warm_up()`): every effect (firecracker, orange, shield, lantern, Nian ring, burst, kart flames and particles) and every greeting character is drawn once under the loading screen, so the browser doesn't stall to prepare shaders or font glyphs the first time they appear mid-race.
+   - **Scenery areas cut to 60 m** (`TrackData.scatter_cell`), so more of it is culled and distant areas use LOD meshes. Shadows use 2 slices over 60 m instead of 4 over 80 m. Only the kart's chassis and the rider's torso and head cast shadows.
+   - Measured in the desktop test browser during a race: about 630 draw calls and 430k triangles per frame, down from about 790 and 1.17 million.
+   - Remaining levers: `tree_count` and `bush_count`, merging each model's materials (one draw call per model), and the Blender kart and riders, which will replace about 30 separate parts per racer with one model. A graphics quality setting is in the backlog.
 4. Placings show "4th" (number-4 guideline).
 5. During the countdown the HUD shows "1st" until positions are first computed.
 6. Firecrackers follow the track centre line at a fixed lateral offset rather than flying freely.

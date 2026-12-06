@@ -37,6 +37,6 @@ extends Resource
 @export var hill_count := 26
 ## Scattered scenery is split into square areas this many metres wide, so Godot can skip areas
 ## outside the camera view and use simpler LOD meshes for distant ones.
-@export var scatter_cell := 140.0
+@export var scatter_cell := 60.0
 ## Bushes further than this from the camera are not drawn (0 = no limit).
 @export var bush_view_distance := 150.0

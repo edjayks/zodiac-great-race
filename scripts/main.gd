@@ -30,7 +30,9 @@ var characters: Array = []
 var greetings: Array = []
 var couplets: Array = []
 var greet_bag: Array = []
+var key_steer := 0.0      # keyboard steering, eased in so a tap gives a small correction
 var featured := 7
+var perf = null          # perf_monitor.gd when ?perf / ZGR_PERF=1, else null
 var autopilot := false   # dev: the AI drives your kart (ZGR_AUTOPILOT=1, or ?autopilot in the web URL)
 
 
@@ -70,11 +72,57 @@ func _ready() -> void:
 	hud = preload("res://scripts/hud.gd").new()
 	hud.main = self
 	add_child(hud)
+	var want_perf := OS.has_environment("ZGR_PERF")
+	if OS.has_feature("web"):
+		want_perf = want_perf or str(JavaScriptBridge.eval("location.search")).contains("perf")
+	if want_perf:
+		perf = preload("res://scripts/perf_monitor.gd").new()
+		add_child(perf)
 	new_race(-1)
 	state = MENU
 	hud.show_menu()
+	_warm_up()
 	if autopilot:
 		start_race()
+
+
+## Reports a game event to the performance monitor (no-op unless ?perf is on).
+func mark(tag: String) -> void:
+	if perf:
+		perf.mark(tag)
+
+
+## Shows every effect and the greeting text once, for a few frames, while the loading screen is
+## still fading out. The browser prepares each material's shader and each large character the
+## first time it is drawn; doing it now stops the game freezing mid-race when they first appear.
+func _warm_up() -> void:
+	var root := Node3D.new()
+	add_child(root)
+	var basis := cam.global_transform.basis
+	var at := cam.global_position - basis.z * 7.0
+	var keys := ["firecracker", "orange", "shield", "lantern", "nian_ring", "item_box"]
+	for k in keys.size():
+		var n: Node3D = Data.scene(keys[k]).instantiate()
+		root.add_child(n)
+		n.global_position = at + basis.x * (k - keys.size() / 2.0) * 1.2
+		if n is CPUParticles3D:
+			n.emitting = true
+	var b: CPUParticles3D = Data.scene("burst").instantiate()
+	root.add_child(b)
+	b.global_position = at
+	b.emitting = true
+	var kart: Node3D = load(Data.KART_SCENE).instantiate()
+	root.add_child(kart)
+	kart.global_position = at - basis.y * 1.5
+	for nm in ["FlameL", "FlameR"]:
+		kart.get_node(nm).visible = true
+	for nm in ["FxBoost", "FxSplash", "FxDust"]:
+		kart.get_node(nm).emitting = true
+	hud.prewarm_text(greetings)
+	for _i in 4:
+		await get_tree().process_frame
+	root.queue_free()
+	hud.end_prewarm()
 
 
 func _env() -> void:
@@ -86,7 +134,10 @@ func _env() -> void:
 	sun.light_color = Color("fff0d8")
 	sun.light_energy = 1.3
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 80.0
+	# Two shadow slices over 60 m: each shadow-casting object is drawn once per slice, so this
+	# roughly halves the shadow work compared with the default four slices over 80 m.
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = 60.0
 	add_child(sun)
 
 
@@ -229,6 +280,7 @@ func step(dt: float) -> void:
 		var now := ceili(cd)
 		if cd <= 0:
 			state = RACE
+			mark("go")
 			hud.big("Huat!", 0.7)
 		elif now != prev:
 			hud.big(str(now), 0.0)
@@ -266,7 +318,11 @@ func _tick_racer(r: Kart, dt: float) -> void:
 	var steer := 0.0
 	var brake := false
 	if human:
-		steer = hud.steer_touch + (-1.0 if _key(KEY_LEFT, KEY_A) else 0.0) + (1.0 if _key(KEY_RIGHT, KEY_D) else 0.0)
+		var target := (-1.0 if _key(KEY_LEFT, KEY_A) else 0.0) + (1.0 if _key(KEY_RIGHT, KEY_D) else 0.0)
+		# Ease in over ~0.35 s while a key is held, snap back faster when it's released.
+		var rate := 2.8 if absf(target) > absf(key_steer) and signf(target) == signf(key_steer) or key_steer == 0.0 else 7.0
+		key_steer = move_toward(key_steer, target, rate * dt)
+		steer = clampf(hud.steer_touch + Kart.steer_curve(key_steer), -1.0, 1.0)
 		brake = _key(KEY_DOWN, KEY_S)
 	else:
 		steer = r.ai_input(dt)
@@ -280,6 +336,7 @@ func _tick_racer(r: Kart, dt: float) -> void:
 	r.locate()
 	if r.is_player and r.lap > r.last_lap:
 		r.last_lap = r.lap
+		mark("lap")
 		var laps: int = track.data.laps
 		if r.lap == laps - 1:
 			toast("Final lap!")
@@ -392,6 +449,7 @@ func hit(r: Kart, dur: float) -> bool:
 		return false
 	r.spin = dur
 	r.boost = 0
+	mark("hit")
 	burst(r.position + Vector3.UP, Color("ff5a2a"), 20)
 	return true
 
@@ -401,6 +459,7 @@ func use_item(r: Kart) -> void:
 	if t == "" or r.roll > 0:
 		return
 	r.item = ""
+	mark("item:" + t)
 	match t:
 		"boost":
 			r.boost = 1.5
@@ -507,6 +566,7 @@ func _tick_hazards(dt: float) -> void:
 
 
 func burst(at: Vector3, col: Color, amount: int) -> void:
+	mark("burst")
 	var p: CPUParticles3D = Data.scene("burst").instantiate()
 	p.amount = amount
 	p.color = col
@@ -535,6 +595,7 @@ func _greet() -> void:
 	if greet_bag.is_empty():
 		greet_bag = greetings.duplicate()
 		greet_bag.shuffle()
+	mark("greeting")
 	hud.greet(greet_bag.pop_back())
 
 
@@ -546,6 +607,7 @@ func _finish() -> void:
 	res_tick = 0.0
 	for c in [Color("f6c344"), Color("e0161f"), Color.WHITE, Color("f58a1f")]:
 		burst(P.position + Vector3.UP * 2, c, 30)
+	mark("finish")
 	var pl := P.place + 1
 	hud.hide_greet()
 	hud.big("Huat!" if pl == 1 else hud.ordinal(pl), 1.3)

@@ -59,6 +59,13 @@ var fx_splash: CPUParticles3D
 var fx_dust: CPUParticles3D
 
 
+## Response curve for the player's steering input, like a trackpad's acceleration: small inputs
+## turn gently and the turn builds up faster towards full lock. 0.5 in gives 0.24 out; 1 gives 1.
+static func steer_curve(x: float) -> float:
+	var a := absf(x)
+	return signf(x) * (0.3 * a + 0.7 * a * a * a)
+
+
 func setup(m, ch: CharacterData, slot: int, player: bool) -> void:
 	main = m
 	C = ch
@@ -207,3 +214,13 @@ func _build() -> void:
 	fx_boost = model.get_node("FxBoost")
 	fx_splash = model.get_node("FxSplash")
 	fx_dust = model.get_node("FxDust")
+	# Only the big shapes cast shadows: every shadow caster is drawn again for each shadow slice,
+	# and the small parts (eyes, ears, wheels, trims) add many draws for no visible difference.
+	_limit_shadows(model)
+
+
+func _limit_shadows(n: Node) -> void:
+	for c in n.get_children():
+		if c is GeometryInstance3D and not (c.name in ["Chassis", "Torso", "Skull"]):
+			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_limit_shadows(c)

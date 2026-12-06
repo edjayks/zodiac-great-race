@@ -10,6 +10,8 @@ var main
 var touch := false
 var steer_touch := 0.0
 var pad_index := -1
+var pad_origin := 0.0     # where the steering thumb first landed (relative steering, like a trackpad)
+const PAD_RANGE := 110.0  # how far (UI pixels) to slide from the landing point for full lock
 
 var race_ui: Control
 var place_l: Label
@@ -31,6 +33,7 @@ var greet_zh: Label
 var greet_py: Label
 var greet_en: Label
 var greet_tw: Tween
+var prewarm_nodes: Array = []
 var big_tw: Tween
 
 var menu: PanelContainer
@@ -84,9 +87,10 @@ class Minimap extends Control:
 class SteerPad extends Control:
 	var knob := 0.0
 	var font: Font
+	var bg_alpha := 0.72
 	func _draw() -> void:
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.70, 0.07, 0.12, 0.72)
+		sb.bg_color = Color(0.70, 0.07, 0.12, bg_alpha)
 		sb.border_color = Color("f6c344")
 		sb.set_border_width_all(3)
 		sb.set_corner_radius_all(int(size.y / 2))
@@ -353,7 +357,7 @@ func _build_race() -> void:
 	greet_en.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	greet_box.add_child(greet_en)
 	greet_box.modulate.a = 0.0
-	portrait_l = _label("Turn your phone sideways for a wider view", 20, false, GOLD, 8)
+	portrait_l = _label("Tip: turn your phone sideways for a wider view", 20, false, GOLD, 8)
 	portrait_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	portrait_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	race_ui.add_child(portrait_l)
@@ -555,6 +559,20 @@ func _resize() -> void:
 	grid.columns = 3 if vs.x < 520 else 4
 	pad.visible = touch
 	keys_l.visible = not touch
+	# Portrait: steering bar centred, a little below the middle of the screen, where a thumb rests.
+	# Landscape: bottom-left corner.
+	# The steering bar is half see-through in both orientations.
+	pad.modulate.a = 0.55
+	if vs.y > vs.x:
+		# Portrait: nearly full width, a little below the middle, with the Raft meter centred under it.
+		_anchor(pad, 0, 0.7, 1, 0.7, 14, -58, -14, 58)
+		_anchor(raft_l, 0.5, 0.7, 0.5, 0.7, -130, 64, 130, 90)
+		_anchor(raft_bar, 0.5, 0.7, 0.5, 0.7, -95, 94, 95, 110)
+	else:
+		_anchor(pad, 0, 1, 0, 1, 26, -146, 356, -30)
+		_anchor(raft_l, 1, 1, 1, 1, -230, -232, 30, -204)
+		_anchor(raft_bar, 1, 1, 1, 1, -190, -200, -10, -184)
+	pad.queue_redraw()
 
 
 # ---------- state views ----------
@@ -577,6 +595,13 @@ func show_race() -> void:
 	pausep.visible = false
 	toast_l.text = ""
 	hide_greet()
+	var vs := get_viewport().get_visible_rect().size
+	portrait_l.visible = touch and vs.y > vs.x
+	if portrait_l.visible:
+		portrait_l.modulate.a = 1.0
+		var tw := create_tween()
+		tw.tween_interval(3.5)
+		tw.tween_property(portrait_l, "modulate:a", 0.0, 0.5)
 
 
 func show_pause(on: bool) -> void:
@@ -623,6 +648,38 @@ func toast(m: String) -> void:
 	toast_tw = create_tween()
 	toast_tw.tween_interval(1.7)
 	toast_tw.tween_property(toast_l, "modulate:a", 0.0, 0.3)
+
+
+## Draws every greeting's characters (and the HUD's big text) once at the exact sizes used in
+## play, so the font's glyphs are rendered during loading instead of mid-race. See main._warm_up().
+func prewarm_text(greetings: Array) -> void:
+	var zh := ""
+	var py := ""
+	var en := ""
+	for g in greetings:
+		zh += g.get("zh", "")
+		py += g.get("py", "") + " "
+		en += g.get("en", "") + " "
+	var latin := "0123456789 stndrdthLap/·:.racing… Huat!ah You won Final lap Raft boost Goat ×2"
+	var jobs := [[greet_zh.label_settings, zh], [greet_py.label_settings, py], [greet_en.label_settings, en],
+		[big_l.label_settings, latin], [place_l.label_settings, latin], [toast_l.label_settings, en + latin]]
+	for j in jobs:
+		var l := Label.new()
+		l.label_settings = j[0]
+		l.text = j[1]
+		l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		l.size = Vector2(4000, 4000)
+		l.position = Vector2(0, 0)
+		l.modulate = Color(1, 1, 1, 0.01)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(l)
+		prewarm_nodes.append(l)
+
+
+func end_prewarm() -> void:
+	for n in prewarm_nodes:
+		n.queue_free()
+	prewarm_nodes.clear()
 
 
 ## Pops a New Year greeting up in the middle of the screen for a few seconds.
@@ -677,23 +734,19 @@ func update_hud() -> void:
 		slot.queue_redraw()
 	raft_bar.value = P.raft * 100.0
 	raft_l.text = "Goat Raft ×2" if P.C.has_special() else "Raft"
-	var vs := get_viewport().get_visible_rect().size
-	portrait_l.visible = touch and vs.y > vs.x
-	if pad.knob != steer_touch:
-		pad.knob = steer_touch
-		pad.queue_redraw()
 
 
 # ---------- touch input ----------
 
+## Relative steering: wherever the thumb lands counts as straight ahead; sliding left or right from
+## there steers. The slide is shaped by Kart.steer_curve, so small slides turn gently.
 func _pad_set(p: Vector2) -> void:
-	var r: Rect2 = pad.get_global_rect()
-	var c := r.get_center()
-	var rng := r.size.x / 2 - r.size.y / 2
-	var v := (p.x - c.x) / (rng * 0.85)
-	if absf(v) < 0.06:
+	var v := clampf((p.x - pad_origin) / PAD_RANGE, -1.0, 1.0)
+	if absf(v) < 0.04:
 		v = 0.0
-	steer_touch = clampf(v, -1.0, 1.0)
+	pad.knob = v
+	pad.queue_redraw()
+	steer_touch = Kart.steer_curve(v)
 
 
 func _input(e: InputEvent) -> void:
@@ -704,12 +757,15 @@ func _input(e: InputEvent) -> void:
 		if e.pressed:
 			if pad.visible and pad.get_global_rect().grow(40).has_point(p) and pad_index == -1:
 				pad_index = e.index
+				pad_origin = p.x
 				_pad_set(p)
 			elif slot.get_global_rect().grow(24).has_point(p):
 				main.player_use()
 		elif e.index == pad_index:
 			pad_index = -1
 			steer_touch = 0.0
+			pad.knob = 0.0
+			pad.queue_redraw()
 	elif e is InputEventScreenDrag and e.index == pad_index:
 		_pad_set(e.position)
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and not touch:
